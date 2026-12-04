@@ -1,0 +1,86 @@
+split,dist,path,train_path,same_class
+valid,3,c:\Users\Original\Currency_forecasting_new\dataset\valid\1\1.12.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\1\1.62.jpg,True
+valid,0,c:\Users\Original\Currency_forecasting_new\dataset\valid\1\1.17.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\1\1.25.jpg,True
+valid,3,c:\Users\Original\Currency_forecasting_new\dataset\valid\1\1.3.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\1\1.34.jpg,True
+valid,5,c:\Users\Original\Currency_forecasting_new\dataset\valid\1\1.49.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\1\1.37.jpg,True
+valid,5,c:\Users\Original\Currency_forecasting_new\dataset\valid\1\1.69.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\1\1.63.jpg,True
+valid,5,c:\Users\Original\Currency_forecasting_new\dataset\valid\1\1.76.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\1\1.35.jpg,True
+valid,2,c:\Users\Original\Currency_forecasting_new\dataset\valid\1\1.93.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\1\1.10.jpg,True
+valid,0,c:\Users\Original\Currency_forecasting_new\dataset\valid\10\10.23.JPG,c:\Users\Original\Currency_forecasting_new\dataset\train\10\10.12.jpg,True
+valid,5,c:\Users\Original\Currency_forecasting_new\dataset\valid\10\10.27.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\10\10.9.jpg,True
+valid,3,c:\Users\Original\Currency_forecasting_new\dataset\valid\10\10.36.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\10\10.22.JPG,True
+valid,1,c:\Users\Original\Currency_forecasting_new\dataset\valid\10\10.49.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\10\10.48.jpg,True
+valid,5,c:\Users\Original\Currency_forecasting_new\dataset\valid\10\10.71.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\10\10.22.JPG,True
+valid,0,c:\Users\Original\Currency_forecasting_new\dataset\valid\10\10.89.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\10\10.72.jpg,True
+valid,5,c:\Users\Original\Currency_forecasting_new\dataset\valid\10\IMG-20231217-WA0206.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\50\IMG_20231217_034839.jpg,False
+valid,5,c:\Users\Original\Currency_forecasting_new\dataset\valid\10\IMG_20231217_040124.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\100\IMG_20231217_041853.jpg,False
+valid,4,c:\Users\Original\Currency_forecasting_new\dataset\valid\10\IMG_20231217_040537.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\50\IMG_20231217_035200.jpg,False
+valid,1,c:\Users\Original\Currency_forecasting_new\dataset\valid\10 (new)\4110.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\10 (new)\2110.jpg,True
+valid,3,c:\Users\Original\Currency_forecasting_new\dataset\valid\10 (new)\little-girl-2516582_640.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\20 (new)\little-girl-2516582_640.jpg,False
+valid,5,c:\Users\Original\Currency_forecasting_new\dataset\valid\10 (new)\water-373780_640.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\20 (new)\water-373780_640.jpg,False
+valid,3,c:\Users\Original\Currency_forecasting_new\dataset\valid\100\100.19.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\100\100.45.jpg,True
+valid,2,c:\Users\Original\Currency_forecasting_new\dataset\valid\100\100.47.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\100\100.11.jpg,True
+valid,4,c:\Users\Original\Currency_forecasting_new\dataset\valid\100\100.81.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\100\100.79.jpg,True
+valid,5,c:\Users\Original\Currency_forecasting_new\dataset\valid\100\100.96.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\100\100.93.jpg,True
+valid,4,c:\Users\Original\Currency_forecasting_new\dataset\valid\100\IMG-20231217-WA0216.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\100\IMG-20231217-WA0235.jpg,True
+valid,1,c:\Users\Original\Currency_forecasting_new\dataset\valid\20\20.13.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\20\20.79.jpg,True
+valid,4,c:\Users\Original\Currency_forecasting_new\dataset\valid\20\IMG_20231217_033220.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\20\IMG_20231217_033256.jpg,True
+valid,2,c:\Users\Original\Currency_forecasting_new\dataset\valid\20 (new)\0020.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\20 (new)\120.jpg,True
+valid,0,c:\Users\Original\Currency_forecasting_new\dataset\valid\20 (new)\25.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\20 (new)\21.jpg,True
+valid,2,c:\Users\Original\Currency_forecasting_new\dataset\valid\20 (new)\31.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\20 (new)\35.jpg,True
+valid,5,c:\Users\Original\Currency_forecasting_new\dataset\valid\20 (new)\photo_18_2023-12-16_04-05-38.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\20 (new)\photo_10_2023-12-16_04-05-38.jpg,True
+valid,2,c:\Users\Original\Currency_forecasting_new\dataset\valid\20 (new)\photo_86_2023-12-16_04-05-38.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\20 (new)\photo_79_2023-12-16_04-05-38.jpg,True
+valid,3,c:\Users\Original\Currency_forecasting_new\dataset\valid\20 (new)\still-2608676_640.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\10 (new)\still-2608676_640.jpg,False
+valid,0,c:\Users\Original\Currency_forecasting_new\dataset\valid\200\200.48.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\200\200.102.jpg,True
+valid,1,c:\Users\Original\Currency_forecasting_new\dataset\valid\200\200.53.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\200\200.92.jpg,True
+valid,1,c:\Users\Original\Currency_forecasting_new\dataset\valid\200\200.69.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\200\200.3.jpg,True
+valid,1,c:\Users\Original\Currency_forecasting_new\dataset\valid\5\5.34.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\5\5.11.jpg,True
+valid,4,c:\Users\Original\Currency_forecasting_new\dataset\valid\5\5.42.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\5\5.10.jpg,True
+valid,0,c:\Users\Original\Currency_forecasting_new\dataset\valid\5\5.57.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\5\5.16.jpg,True
+valid,1,c:\Users\Original\Currency_forecasting_new\dataset\valid\5\5.61.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\5\5.11.jpg,True
+valid,2,c:\Users\Original\Currency_forecasting_new\dataset\valid\5\5.81.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\5\5.10.jpg,True
+valid,4,c:\Users\Original\Currency_forecasting_new\dataset\valid\5\5.83.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\5\5.10.jpg,True
+valid,4,c:\Users\Original\Currency_forecasting_new\dataset\valid\5\IMG_20231217_031312.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\100\IMG_20231217_042608.jpg,False
+valid,2,c:\Users\Original\Currency_forecasting_new\dataset\valid\5\IMG_20231217_031939.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\5\IMG_20231217_031306.jpg,True
+valid,3,c:\Users\Original\Currency_forecasting_new\dataset\valid\50\50.52.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\50\50.55.jpg,True
+valid,3,c:\Users\Original\Currency_forecasting_new\dataset\valid\50\50.54.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\50\50.24.jpg,True
+valid,4,c:\Users\Original\Currency_forecasting_new\dataset\valid\50\50.56.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\50\50.9.jpg,True
+valid,5,c:\Users\Original\Currency_forecasting_new\dataset\valid\50\50.58.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\50\50.55.jpg,True
+valid,2,c:\Users\Original\Currency_forecasting_new\dataset\valid\50\IMG_20231217_034802.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\100\IMG_20231217_041938.jpg,False
+test,0,c:\Users\Original\Currency_forecasting_new\dataset\test\1\1.24.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\1\1.60.jpg,True
+test,2,c:\Users\Original\Currency_forecasting_new\dataset\test\1\1.26.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\1\1.34.jpg,True
+test,5,c:\Users\Original\Currency_forecasting_new\dataset\test\1\1.40.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\1\1.1.jpg,True
+test,3,c:\Users\Original\Currency_forecasting_new\dataset\test\1\1.5.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\1\1.1.jpg,True
+test,2,c:\Users\Original\Currency_forecasting_new\dataset\test\1\1.84.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\1\1.34.jpg,True
+test,3,c:\Users\Original\Currency_forecasting_new\dataset\test\1\1.97.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\1\1.83.jpg,True
+test,1,c:\Users\Original\Currency_forecasting_new\dataset\test\10\10.10.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\10\10.9.jpg,True
+test,0,c:\Users\Original\Currency_forecasting_new\dataset\test\10\10.11.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\10\10.7.jpg,True
+test,1,c:\Users\Original\Currency_forecasting_new\dataset\test\10\10.38.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\10\10.5.jpg,True
+test,3,c:\Users\Original\Currency_forecasting_new\dataset\test\10\10.51.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\10\10.22.JPG,True
+test,0,c:\Users\Original\Currency_forecasting_new\dataset\test\10\10.60.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\10\10.65.jpg,True
+test,3,c:\Users\Original\Currency_forecasting_new\dataset\test\10\10.69.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\10\10.22.JPG,True
+test,4,c:\Users\Original\Currency_forecasting_new\dataset\test\10 (new)\310.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\10 (new)\110.jpg,True
+test,1,c:\Users\Original\Currency_forecasting_new\dataset\test\10 (new)\510.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\10 (new)\110.jpg,True
+test,1,c:\Users\Original\Currency_forecasting_new\dataset\test\10 (new)\5110.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\10 (new)\2110.jpg,True
+test,0,c:\Users\Original\Currency_forecasting_new\dataset\test\100\100.30.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\100\100.8.jpg,True
+test,0,c:\Users\Original\Currency_forecasting_new\dataset\test\100\100.35.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\100\100.17.jpg,True
+test,4,c:\Users\Original\Currency_forecasting_new\dataset\test\100\100.36.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\100\100.2.jpg,True
+test,4,c:\Users\Original\Currency_forecasting_new\dataset\test\100\100.46.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\100\100.4.jpg,True
+test,2,c:\Users\Original\Currency_forecasting_new\dataset\test\100\100.63.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\100\100.95.jpg,True
+test,2,c:\Users\Original\Currency_forecasting_new\dataset\test\100\100.86.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\100\100.31.jpg,True
+test,3,c:\Users\Original\Currency_forecasting_new\dataset\test\20\20.51.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\20\20.79.jpg,True
+test,0,c:\Users\Original\Currency_forecasting_new\dataset\test\20\20.81.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\20\20.79.jpg,True
+test,4,c:\Users\Original\Currency_forecasting_new\dataset\test\200\200.71.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\200\200.2.jpg,True
+test,1,c:\Users\Original\Currency_forecasting_new\dataset\test\200\200.8.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\200\200.47.jpg,True
+test,2,c:\Users\Original\Currency_forecasting_new\dataset\test\200\200.94.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\200\200.31.jpg,True
+test,1,c:\Users\Original\Currency_forecasting_new\dataset\test\5\5.17.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\5\5.23.jpg,True
+test,5,c:\Users\Original\Currency_forecasting_new\dataset\test\5\5.37.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\5\5.44.jpg,True
+test,4,c:\Users\Original\Currency_forecasting_new\dataset\test\5\5.74.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\5\5.10.jpg,True
+test,4,c:\Users\Original\Currency_forecasting_new\dataset\test\5\5.9.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\5\5.10.jpg,True
+test,1,c:\Users\Original\Currency_forecasting_new\dataset\test\5\5.90.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\5\5.53.jpg,True
+test,2,c:\Users\Original\Currency_forecasting_new\dataset\test\5\5.96.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\5\5.41.jpg,True
+test,5,c:\Users\Original\Currency_forecasting_new\dataset\test\5\IMG_20231217_035813.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\5\IMG_20231217_035817.jpg,True
+test,4,c:\Users\Original\Currency_forecasting_new\dataset\test\50\50.25.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\50\50.57.jpg,True
+test,2,c:\Users\Original\Currency_forecasting_new\dataset\test\50\50.29.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\50\50.28.jpg,True
+test,0,c:\Users\Original\Currency_forecasting_new\dataset\test\50\50.4.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\50\50.63.jpg,True
+test,2,c:\Users\Original\Currency_forecasting_new\dataset\test\50\50.65.jpg,c:\Users\Original\Currency_forecasting_new\dataset\train\50\50.98.jpg,True
