@@ -1,0 +1,7 @@
+Split_A,Split_B,Distance,Image_A,Image_B,Class_A,Class_B,Same_Class
+train,valid,4,merged_dataset/train/20/venice-4708793_640.jpg,merged_dataset/valid/10/venice-4708793_640.jpg,20,10,False
+train,valid,4,merged_dataset/train/20/little-girl-2516582_640.jpg,merged_dataset/valid/10/little-girl-2516582_640.jpg,20,10,False
+train,valid,4,merged_dataset/train/10/photo_7_2023-12-16_03-54-11.jpg,merged_dataset/valid/20/photo_85_2023-12-16_04-05-38.jpg,10,20,False
+train,valid,6,merged_dataset/train/10/IMG_20231216_065225.jpg,merged_dataset/valid/20/IMG_20231216_065214.jpg,10,20,False
+train,test,6,merged_dataset/train/20/photo_33_2023-12-16_04-05-38.jpg,merged_dataset/test/10/photo_9_2023-12-16_03-54-11.jpg,20,10,False
+valid,test,6,merged_dataset/valid/20/photo_85_2023-12-16_04-05-38.jpg,merged_dataset/test/10/photo_9_2023-12-16_03-54-11.jpg,20,10,False
