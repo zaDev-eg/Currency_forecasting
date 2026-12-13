@@ -618,10 +618,16 @@ def main():
 
     print("\n========== FINAL TEST EVALUATION ==========")
 
+    # Load the best checkpoint saved during training.
+    if not best_model_path.is_file():
+        raise FileNotFoundError(
+            f"Checkpoint not found: {best_model_path}"
+        )
+
     checkpoint = torch.load(
         best_model_path,
         map_location=DEVICE,
-        weights_only=True,
+        weights_only=False,
     )
 
     if checkpoint["class_names"] != class_names:
