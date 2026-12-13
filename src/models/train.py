@@ -38,7 +38,7 @@ LABEL_SMOOTHING = 0.03
 IMAGE_SIZE = (300, 300)
 
 NUM_WORKERS = 0
-DEVICE = torch.device("cpu")
+DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 SEED = 42
 EARLY_STOPPING_PATIENCE = 10

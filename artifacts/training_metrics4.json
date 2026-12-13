@@ -1,0 +1,9 @@
+{
+  "arch": "custom_cnn",
+  "best_epoch": 50,
+  "best_val_acc": 0.8167053364269141,
+  "best_val_loss": 0.72767977413058,
+  "test_acc": 0.8317307692307693,
+  "test_loss": 0.5436196946180784,
+  "history": []
+}
