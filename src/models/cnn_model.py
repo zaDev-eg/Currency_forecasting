@@ -1,47 +1,49 @@
-
 import torch
 import torch.nn as nn
-from torchvision import models
 
 
 class CustomCurrencyCNN(nn.Module):
-    """Custom CNN architecture for currency classification."""
+    """Custom CNN architecture for Egyptian currency classification."""
 
     def __init__(
         self,
-        num_classes: int = 7,
-        dropout_rate: float = 0.35
+        num_classes: int,
+        dropout_rate: float = 0.35,
     ):
         super().__init__()
 
         self.features = nn.Sequential(
+            # Block 1
             nn.Conv2d(3, 32, kernel_size=3, padding=1, bias=False),
             nn.BatchNorm2d(32),
             nn.ReLU(inplace=True),
             nn.MaxPool2d(kernel_size=2),
 
+            # Block 2
             nn.Conv2d(32, 64, kernel_size=3, padding=1, bias=False),
             nn.BatchNorm2d(64),
             nn.ReLU(inplace=True),
             nn.MaxPool2d(kernel_size=2),
 
+            # Block 3
             nn.Conv2d(64, 128, kernel_size=3, padding=1, bias=False),
             nn.BatchNorm2d(128),
             nn.ReLU(inplace=True),
             nn.MaxPool2d(kernel_size=2),
 
+            # Block 4
             nn.Conv2d(128, 256, kernel_size=3, padding=1, bias=False),
             nn.BatchNorm2d(256),
             nn.ReLU(inplace=True),
             nn.MaxPool2d(kernel_size=2),
 
+            # Global Feature Aggregation
             nn.AdaptiveAvgPool2d((1, 1)),
         )
 
         self.classifier = nn.Sequential(
             nn.Flatten(),
-            nn.Linear(256, 128, bias=False),
-            nn.BatchNorm1d(128),
+            nn.Linear(256, 128),
             nn.ReLU(inplace=True),
             nn.Dropout(p=dropout_rate),
             nn.Linear(128, num_classes),
@@ -55,68 +57,52 @@ class CustomCurrencyCNN(nn.Module):
             )
 
         x = self.features(x)
-        return self.classifier(x)
+        x = self.classifier(x)
+
+        return x
 
 
 def build_model(
     num_classes: int,
-    arch: str = "resnet18",
-    dropout_rate: float = 0.3,
-    pretrained: bool = True,
-) -> nn.Module:
-
-    arch_normalized = arch.lower()
+    dropout_rate: float = 0.35,
+) -> CustomCurrencyCNN:
+    """Build the custom CNN from scratch."""
 
     if num_classes < 2:
         raise ValueError("num_classes must be at least 2")
 
-    if arch_normalized == "resnet18":
+    if not 0.0 <= dropout_rate < 1.0:
+        raise ValueError("dropout_rate must be between 0 and 1")
 
-        weights = (
-            models.ResNet18_Weights.DEFAULT
-            if pretrained else None
-        )
-
-        model = models.resnet18(weights=weights)
-
-        in_features = model.fc.in_features
-
-        model.fc = nn.Sequential(
-            nn.Dropout(p=dropout_rate),
-            nn.Linear(in_features, num_classes),
-        )
-
-        return model
-
-    if arch_normalized == "custom_cnn":
-
-        return CustomCurrencyCNN(
-            num_classes=num_classes,
-            dropout_rate=dropout_rate,
-        )
-
-    raise ValueError(
-        f"Unsupported architecture: {arch}"
+    return CustomCurrencyCNN(
+        num_classes=num_classes,
+        dropout_rate=dropout_rate,
     )
 
 
 if __name__ == "__main__":
 
+    NUM_CLASSES = 9
+
     test_model = build_model(
-        num_classes=7,
-        arch="resnet18",
-        pretrained=False,
+        num_classes=NUM_CLASSES,
+        dropout_rate=0.35,
     )
 
     test_input = torch.randn(2, 3, 224, 224)
+    
+    ## number_of_batches -> 2
+    ## number_of_chanels -> 3
+    ## height -> 224
+    ## width -> 224
 
     test_output = test_model(test_input)
 
-    print("Device: CPU")
+    print("Architecture: CustomCurrencyCNN")
+    print("Training: From Scratch")
     print("Input shape:", test_input.shape)
     print("Output shape:", test_output.shape)
 
-    assert test_output.shape == (2, 7)
+    assert test_output.shape == (2, NUM_CLASSES)
 
     print("Model test passed successfully.")
-    
