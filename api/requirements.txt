@@ -1,0 +1,7 @@
+fastapi==0.115.12
+uvicorn[standard]==0.34.0
+python-multipart==0.0.20
+Pillow>=9.2.0
+numpy==1.26.4
+torch==2.2.2
+torchvision==0.17.2
