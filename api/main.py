@@ -24,8 +24,8 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 #   artifacts/augmented_training_metrics_v2.json
 ROOT = Path(__file__).resolve().parents[1]
 ARTIFACTS = ROOT / "artifacts"
-MODEL_PATH = ARTIFACTS / "augmented_model5.pt"
-METRICS_PATH = ARTIFACTS / "augmented_training_metrics_v2.json"
+MODEL_PATH = ARTIFACTS / "best_model4.pt"
+METRICS_PATH = ARTIFACTS / "training_metrics4.json"
 
 MAX_UPLOAD_BYTES = 8 * 1024 * 1024
 MIN_DENOMINATION_CONFIDENCE = 0.75
@@ -91,8 +91,7 @@ def _build_custom_model(num_classes: int, dropout_rate: float):
 
             self.classifier = nn.Sequential(
                 nn.Flatten(),
-                nn.Linear(256, 128, bias=False),
-                nn.BatchNorm1d(128),
+                nn.Linear(256, 128),
                 nn.ReLU(inplace=True),
                 nn.Dropout(p=dropout_rate),
                 nn.Linear(128, num_classes),

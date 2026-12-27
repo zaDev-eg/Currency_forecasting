@@ -62,13 +62,13 @@ const STORAGE_KEYS = {
 };
 
 const resultAudioFiles = {
-  1: '/audio/ar-denom-1.mp3',
-  5: '/audio/ar-denom-5.mp3',
-  10: '/audio/ar-denom-10.mp3',
-  20: '/audio/ar-denom-20.mp3',
-  50: '/audio/ar-denom-50.mp3',
-  100: '/audio/ar-denom-100.mp3',
-  200: '/audio/ar-denom-200.mp3',
+  1: '/audio/denomination-1.wav',
+  5: '/audio/denomination-5.wav',
+  10: '/audio/denomination-10.wav',
+  20: '/audio/denomination-20.wav',
+  50: '/audio/denomination-50.wav',
+  100: '/audio/denomination-100.wav',
+  200: '/audio/denomination-200.wav',
 };
 
 function readStored(key) {
@@ -292,7 +292,7 @@ function PerformanceChart({ history, bestEpoch, lang, copy }) {
   const area = `M ${coords[0].x.toFixed(1)} ${baseY} ${coords.map((p) => `L ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ')} L ${coords.at(-1).x.toFixed(1)} ${baseY} Z`;
   const ticks = [];
   for (let tick = domainMax; tick >= domainMin - 0.0001; tick -= step) {
-    ticks.push({ tick: Number(tick.toFixed(2)), y: yFor(tick) });
+    ticks.push({ tick: Number(tick.toFixed(2)), y: yFor(tick / 100) });
   }
 
   const seriesColor = series === 'train_acc' ? 'var(--accent)' : 'var(--brand)';

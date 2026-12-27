@@ -318,3 +318,50 @@ button:focus-visible, a:focus-visible, [role='button']:focus-visible, input:focu
   .sidebar-note p, .section-heading p, .panel-title-row p, .camera-guidance, .camera-idle > span, .upload-hint, .footer-right { color: #263c31; }
   .camera-start-button, .capture-button { border-color: #071e16; background: #0d4934; }
 }
+
+/* ===== Fix: missing styles ===== */
+.sidebar-backdrop, .sidebar-close { display: none; }
+.lang-button { min-height: 34px; display: inline-flex; align-items: center; gap: 7px; padding: 0 11px; border: 1px solid #e0e9e5; border-radius: 10px; color: #41645a; background: #fff; font-size: 11px; font-weight: 600; cursor: pointer; }
+.control-button--active { color: #155545; border-color: #c5dfd4; background: #f1f8f5; }
+.hero-button { display: inline-flex; align-items: center; gap: 9px; padding: 0 15px; border: 0; border-radius: 10px; font-size: 12px; font-weight: 650; cursor: pointer; }
+.hero-button-icon, .hero-button-arrow { display: inline-flex; }
+
+.how-section { margin-bottom: 36px; }
+.how-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 15px; }
+.how-card { display: flex; align-items: flex-start; gap: 12px; padding: 16px; border: 1px solid #e9eeeb; border-radius: 15px; background: var(--panel); box-shadow: var(--shadow); }
+.how-step-num { width: 31px; height: 31px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 10px; color: #388367; background: #e8f4ee; font-weight: 650; }
+.how-card h3 { margin: 0 0 4px; font-size: 13px; }
+.how-card p { margin: 0; color: #85928d; font-size: 11px; line-height: 1.8; }
+
+.chart-tabs { display: flex; gap: 6px; margin-top: 10px; }
+.chart-tab { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border: 1px solid #e7ece9; border-radius: 8px; color: #62746b; background: transparent; font-size: 10px; cursor: pointer; }
+.chart-tab--active { color: #1f674e; border-color: #c5dfd4; background: #f1f8f5; font-weight: 650; }
+.legend-dot--train { background: var(--accent); }
+:root { --accent: #b0883f; --brand: #418c70; }
+.chart-panel .chart-frame { height: auto; padding: 0; }
+.chart-panel .accuracy-chart { display: block; height: 176px; }
+.chart-label { fill: #8d9a94; font-size: 9px; }
+.chart-dot-halo { fill: rgba(209, 174, 108, .25); }
+
+.new-issue-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; font-size: 10px; }
+.new-issue-badge, .new-issue-chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 99px; color: #87683a; background: #f7f0e2; }
+
+.notice { display: flex; align-items: flex-start; gap: 8px; margin-top: 10px; padding: 9px 11px; border: 1px solid #ead9b8; border-radius: 9px; color: #6d5429; background: #fffaf0; font-size: 12px; line-height: 1.7; }
+.notice--error { border-color: #b74b40; color: #6f211a; background: #fff5f3; }
+.notice svg { flex: 0 0 auto; margin-top: 2px; }
+
+.camera-flip-button { position: absolute; top: 11px; left: 11px; width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.24); border-radius: 8px; color: #fff; background: rgba(10,26,21,.8); cursor: pointer; }
+.corner { position: absolute; width: 24px; height: 24px; border: 0 solid #e4c990; }
+.corner--tl { top: -3px; left: -3px; border-top-width: 4px; border-left-width: 4px; border-top-left-radius: 18px; }
+.corner--tr { top: -3px; right: -3px; border-top-width: 4px; border-right-width: 4px; border-top-right-radius: 18px; }
+.corner--bl { bottom: -3px; left: -3px; border-bottom-width: 4px; border-left-width: 4px; border-bottom-left-radius: 18px; }
+.corner--br { bottom: -3px; right: -3px; border-bottom-width: 4px; border-right-width: 4px; border-bottom-right-radius: 18px; }
+.scan-beam { position: absolute; left: 8px; right: 8px; top: 8%; height: 2px; background: #b5f0cd; animation: scan-beam 2s ease-in-out infinite alternate; }
+@keyframes scan-beam { to { top: 92%; } }
+
+@media (max-width: 790px) {
+  .sidebar-close { display: inline-flex; margin-inline-start: auto; }
+  .sidebar-backdrop--visible { display: block; position: fixed; inset: 0; z-index: 19; background: rgba(0,0,0,.35); }
+  .how-grid { grid-template-columns: minmax(0, 1fr); }
+}
+.chart-panel .accuracy-chart { direction: ltr; }
