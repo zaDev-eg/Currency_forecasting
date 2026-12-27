@@ -1,42 +1,166 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Activity, ArrowLeft, BadgeCheck, BarChart3, Camera, Check,
-  ChevronLeft, CircleAlert, CircleHelp, Clock3, Coins, FileImage, ImagePlus,
-  Layers3, LoaderCircle, Menu, ScanLine, ShieldCheck, Sparkles, Upload,
+  Activity, ArrowLeft, ArrowRight, BadgeCheck, BarChart3, Camera, Check,
+  ChevronLeft, ChevronRight, CircleAlert, CircleHelp, Clock3,
+  Coins, FileImage, ImagePlus, Languages, Layers3, LoaderCircle,
+  Menu, Moon, RefreshCw, ScanLine, ShieldCheck, Sparkles, Sun, Upload,
   Volume2, VolumeX, X,
 } from 'lucide-react';
+import {
+  getCopy, formatDigits, formatNumber, amountText, currencyTitle,
+  statusMessageForResponse, audioKeyForText,
+} from './i18n';
 
-const validationAccuracy = [
-  98.14, 98.38, 99.30, 99.07, 99.77, 99.30, 99.54, 99.77,
-  99.54, 99.77, 99.54, 99.54, 99.54, 99.77, 99.54,
-];
+const API_BASE_URL = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
+const apiUrl = (path) => `${API_BASE_URL}${path}`;
 
-const classNames = ['1', '5', '10', '10 (new)', '20', '20 (new)', '50', '100', '200'];
-const classValues = [
-  { amount: '١', icon: '١' }, { amount: '٥', icon: '٥' }, { amount: '١٠', icon: '١٠' },
-  { amount: '١٠', icon: '١٠' }, { amount: '٢٠', icon: '٢٠' }, { amount: '٢٠', icon: '٢٠' },
-  { amount: '٥٠', icon: '٥٠' }, { amount: '١٠٠', icon: '١٠٠' }, { amount: '٢٠٠', icon: '٢٠٠' },
-];
-const resultAudioFiles = {
-  1: '/audio/denomination-1.wav', 5: '/audio/denomination-5.wav',
-  10: '/audio/denomination-10.wav', 20: '/audio/denomination-20.wav',
-  50: '/audio/denomination-50.wav', 100: '/audio/denomination-100.wav',
-  200: '/audio/denomination-200.wav',
+const FALLBACK_METRICS = {
+  arch: 'custom_cnn',
+  best_epoch: 50,
+  best_val_acc: 0.8561484918793504,
+  test_acc: 0.875,
+  class_names: ['1', '10', '10 (new)', '100', '20', '20 (new)', '200', '5', '50'],
+  history: {
+    train_acc: [
+      0.2949981745162468, 0.3523183643665571, 0.39211391018619934, 0.4220518437385907, 0.4333698430083972,
+      0.45819642205184374, 0.48886454910551297, 0.5052939028842643, 0.5239138371668492, 0.5355969331872946,
+      0.5560423512230741, 0.5691858342460752, 0.5914567360350493, 0.5994888645491055, 0.6184738955823293,
+      0.6162833150784958, 0.6213946695874407, 0.6527929901423878, 0.6502373128879153, 0.6670317634173056,
+      0.6885724717050018, 0.6809054399415845, 0.7068273092369478, 0.7444322745527565, 0.7312887915297553,
+      0.7276378240233662, 0.7579408543263965, 0.7539247900693684, 0.755750273822563, 0.7732749178532311,
+      0.7732749178532311, 0.7900693683826214, 0.7878787878787878, 0.805768528660095, 0.8148959474260679,
+      0.8185469149324571, 0.8386272362175977, 0.8265790434465133, 0.8408178167214312, 0.8510405257393209,
+      0.8532311062431545, 0.8579773640014604, 0.8605330412559328, 0.8663745892661555, 0.873311427528295,
+      0.8736765242789339, 0.8809784592917123, 0.8806133625410734, 0.895947426067908, 0.8802482657904345,
+      0.8963125228185469, 0.8860898138006572, 0.8886454910551296, 0.900693683826214, 0.8937568455640745,
+      0.9043446513326031, 0.9043446513326031, 0.9076305220883534, 0.8926615553121577, 0.9028842643300474,
+    ],
+    val_acc: [
+      0.28074245939675174, 0.28306264501160094, 0.33874709976798145, 0.33410672853828305, 0.42923433874709976,
+      0.4037122969837587, 0.46635730858468677, 0.4060324825986079, 0.41299303944315546, 0.4802784222737819,
+      0.45243619489559167, 0.5290023201856149, 0.45707656612529, 0.4617169373549884, 0.5638051044083526,
+      0.5545243619489559, 0.43155452436194897, 0.6194895591647331, 0.6148491879350348, 0.419953596287703,
+      0.5614849187935035, 0.6032482598607889, 0.6218097447795824, 0.6682134570765661, 0.6264501160092807,
+      0.6960556844547564, 0.6937354988399071, 0.7099767981438515, 0.6705336426914154, 0.7006960556844548,
+      0.6983758700696056, 0.691415313225058, 0.7424593967517401, 0.7354988399071926, 0.7354988399071926,
+      0.7610208816705336, 0.6937354988399071, 0.7470997679814385, 0.7935034802784223, 0.765661252900232,
+      0.8074245939675174, 0.8306264501160093, 0.7749419953596288, 0.8236658932714617, 0.8097447795823666,
+      0.839907192575406, 0.814385150812065, 0.8329466357308585, 0.839907192575406, 0.8561484918793504,
+      0.8352668213457076, 0.8259860788863109, 0.8259860788863109, 0.8491879350348028, 0.851508120649652,
+      0.839907192575406, 0.8468677494199536, 0.8468677494199536, 0.839907192575406, 0.839907192575406,
+    ],
+  },
 };
+
+const DENOMINATIONS = [1, 5, 10, 20, 50, 100, 200];
+const NEW_ISSUE_DENOMINATIONS = new Set(['10 (new)', '20 (new)']);
+const MAX_UPLOAD_BYTES = 8 * 1024 * 1024;
+const STORAGE_KEYS = {
+  lang: 'voicecash-lang',
+  theme: 'voicecash-theme',
+  voice: 'voicecash-voice',
+};
+
+const resultAudioFiles = {
+  1: '/audio/ar-denom-1.mp3',
+  5: '/audio/ar-denom-5.mp3',
+  10: '/audio/ar-denom-10.mp3',
+  20: '/audio/ar-denom-20.mp3',
+  50: '/audio/ar-denom-50.mp3',
+  100: '/audio/ar-denom-100.mp3',
+  200: '/audio/ar-denom-200.mp3',
+};
+
+function readStored(key) {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function writeStored(key, value) {
+  try {
+    window.localStorage.setItem(key, value);
+  } catch {
+    /* storage may be disabled */
+  }
+}
+
+function initialLang() {
+  return readStored(STORAGE_KEYS.lang) === 'en' ? 'en' : 'ar';
+}
+
+function initialTheme() {
+  const saved = readStored(STORAGE_KEYS.theme);
+  if (saved === 'dark' || saved === 'light') return saved;
+  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+
+function initialVoice() {
+  return readStored(STORAGE_KEYS.voice) !== 'off';
+}
 
 function resultAudioFor(className) {
   const amount = String(className).replace(/\s*\(new\)/i, '');
   return resultAudioFiles[amount] || null;
 }
 
-function formatArabicDigits(value) {
-  return String(value).replace(/\d/g, (digit) => '٠١٢٣٤٥٦٧٨٩'[Number(digit)]);
+function buildSpeech(payload, lang, copy) {
+  if (!payload?.accepted) return copy.speech.uncertain;
+  const percent = formatDigits(Math.round(payload.confidence * 100), lang);
+  return copy.speech.accepted(currencyTitle(payload.class_name, lang), percent);
 }
 
-function currencyTitle(name) {
-  const isNew = String(name).includes('new');
-  const rawAmount = String(name).replace(/\s*\(new\)/i, '');
-  return `${formatArabicDigits(rawAmount)} جنيه${isNew ? ' — إصدار جديد' : ' مصري'}`;
+function resultAudioSequence(className, confidence) {
+  const amount = String(className || '').replace(/\s*\(new\)/i, '');
+  const denomination = resultAudioFiles[amount];
+  return denomination ? [denomination] : null;
+}
+
+function pickVoice(voices, lang) {
+  const prefix = lang === 'ar' ? 'ar' : 'en';
+  const matching = voices.filter((v) => {
+    const tag = String(v.lang || '').toLowerCase();
+    return tag.startsWith(prefix) || tag.includes(`-${prefix}`);
+  });
+  const local = matching.filter((v) => v.local);
+  const pool = local.length ? local : matching;
+  if (!pool.length) return null;
+
+  const malePattern = lang === 'ar'
+    ? /\b(male|shakir|hamed|tarek|omar|karim|majed|maged|jamal|mostafa|ahmed|hassan|khaled|khaled)\b/i
+    : /\b(male|david|mark|george|ryan|guy|fred|daniel|alex|thomas|rishi|arthur)\b/i;
+  if (lang === 'ar') {
+    const standardArabic = pool.filter((v) => /^ar-(sa|ae|bh|kw|om|qa|jo|iq|sy|ye|dz|ma|tn|ly|sd)/i.test(v.lang || ''));
+    const standardMale = standardArabic.find((v) => malePattern.test(v.name || ''));
+    if (standardMale) return standardMale;
+    const namedMale = pool.find((v) => malePattern.test(v.name || '') && !/ar-eg/i.test(v.lang || ''));
+    if (namedMale) return namedMale;
+    const femalePattern = /\b(female|hoda|leila|laila|salma|samira|mariam|maryam|zira|sara|nour|aya|rana)\b/i;
+    const notMarkedFemale = pool.find((v) => !femalePattern.test(v.name || '') && !femalePattern.test(v.voiceURI || ''));
+    return standardArabic.find((v) => !femalePattern.test(v.name || ''))
+      || notMarkedFemale
+      || pool[0];
+  }
+  const male = pool.filter((v) => malePattern.test(v.name || ''));
+  return male[0] || pool.find((v) => /en[-_]us/i.test(v.lang)) || pool[0];
+}
+
+function formalArabicSpeech(text) {
+  return String(text)
+    .replace(/أهلًا\b/g, 'مرحباً')
+    .replace(/بعدين/g, 'ثم')
+    .replace(/وبعدين/g, 'ثم')
+    .replace(/\bدلوقتي\b/g, 'الآن')
+    .replace(/\bتقدر\b/g, 'يمكنك')
+    .replace(/\bمقدرش\b/g, 'لا أستطيع')
+    .replace(/\bما قدرناش\b/g, 'لم نستطع')
+    .replace(/\bما قدرتش\b/g, 'لم أستطع')
+    .replace(/\bجرّب\b/g, 'حاول')
+    .replace(/\bتاني\b/g, 'مرة أخرى')
+    .replace(/\bالموبايل\b/g, 'الهاتف')
+    .replace(/\bكفاية\b/g, 'بما يكفي');
 }
 
 function drawViewfinderCrop(video, canvas, context, maxDimension = 768) {
@@ -95,113 +219,321 @@ function drawViewfinderCrop(video, canvas, context, maxDimension = 768) {
   return true;
 }
 
-function resultSpeech(payload) {
-  if (!payload?.accepted) {
-    return 'مش واضح كفاية لتحديد الفئة. قرّب الورقة داخل الإطار من غير ما تقص أطرافها، ثبّت الهاتف، وجرّب تاني.';
-  }
-  return `النموذج رجّح ${currencyTitle(payload.class_name)}. ثقة النموذج ${formatArabicDigits(Math.round(payload.confidence * 100))} بالمئة، وقد يخطئ. النتيجة ليست فحصًا لأصالة العملة.`;
-}
-
-function ValidationChart() {
-  const chart = useMemo(() => {
-    const width = 660;
-    const height = 214;
-    const left = 42;
-    const right = 20;
-    const top = 18;
-    const bottom = 28;
-    const min = 97.5;
-    const max = 100;
-    const plotWidth = width - left - right;
-    const plotHeight = height - top - bottom;
-    const coords = validationAccuracy.map((value, index) => ({
-      x: left + (plotWidth * index) / (validationAccuracy.length - 1),
-      y: top + ((max - value) / (max - min)) * plotHeight,
-      value,
-    }));
-    return {
-      coords,
-      path: coords.map((point, index) => `${index ? 'L' : 'M'} ${point.x} ${point.y}`).join(' '),
-      area: `M ${coords[0].x} ${height - bottom} ${coords.map((point) => `L ${point.x} ${point.y}`).join(' ')} L ${coords.at(-1).x} ${height - bottom} Z`,
-    };
-  }, []);
-
+function Notice({ tone = 'info', icon: Icon, children }) {
   return (
-    <div className="chart-frame" role="img" aria-label="منحنى دقة التحقق خلال ١٥ دورة تدريبية">
-      <div className="chart-guides">
-        {[100, 99, 98].map((tick) => <span key={tick}>{formatArabicDigits(tick)}٪</span>)}
-      </div>
-      <svg viewBox="0 0 660 214" preserveAspectRatio="none" className="accuracy-chart">
-        <defs>
-          <linearGradient id="chartFill" x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0%" stopColor="#318d75" stopOpacity=".20" />
-            <stop offset="100%" stopColor="#318d75" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-        {[18, 84, 150, 186].map((y) => <line key={y} x1="42" x2="640" y1={y} y2={y} className="chart-gridline" />)}
-        <path d={chart.area} fill="url(#chartFill)" />
-        <path d={chart.path} className="chart-line" />
-        {chart.coords.map((point, index) => index === chart.coords.length - 1 || index === 4 ? (
-          <circle key={index} cx={point.x} cy={point.y} r={index === 4 ? 5 : 3.5} className={index === 4 ? 'chart-dot chart-dot--best' : 'chart-dot'} />
-        ) : null)}
-      </svg>
-      <div className="chart-axis"><span>الدورة ١</span><span>الدورة ٨</span><span>الدورة ١٥</span></div>
+    <div className={`notice notice--${tone}`} role={tone === 'error' ? 'alert' : 'status'}>
+      <Icon size={17} aria-hidden="true" />
+      <span>{children}</span>
     </div>
   );
 }
 
+function PerformanceChart({ history, bestEpoch, lang, copy }) {
+  const [series, setSeries] = useState('val_acc');
+  const frameRef = useRef(null);
+  const [width, setWidth] = useState(460);
+  const isRtl = lang === 'ar';
+
+  useEffect(() => {
+    const node = frameRef.current;
+    if (!node) return undefined;
+    const measure = () => setWidth(Math.max(220, Math.round(node.getBoundingClientRect().width)));
+    measure();
+    if (!('ResizeObserver' in window)) {
+      window.addEventListener('resize', measure);
+      return () => window.removeEventListener('resize', measure);
+    }
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  const valValues = history?.val_acc?.length ? history.val_acc : [98.14, 98.38, 99.3, 99.77, 99.54];
+  const trainValues = history?.train_acc?.length ? history.train_acc : valValues;
+  const values = series === 'val_acc' ? valValues : trainValues;
+  const count = values.length;
+  const allValues = [...valValues, ...trainValues];
+  const rawMin = Math.min(...allValues) * 100;
+  const rawMax = Math.max(...allValues) * 100;
+  const step = [1, 2, 5, 10, 20, 25].find((s) => s >= (rawMax - rawMin) / 3) || 25;
+  const domainMax = Math.min(100, Math.ceil((rawMax + step * 0.25) / step) * step);
+  const domainMin = Math.max(0, Math.floor((rawMin - step * 0.55) / step) * step);
+  const domain = Math.max(step, domainMax - domainMin);
+
+  const bestValue = Math.max(...valValues);
+  const bestIndex = valValues.indexOf(bestValue) >= 0
+    ? valValues.indexOf(bestValue)
+    : Math.min(Math.max(0, bestEpoch ?? 0), valValues.length - 1);
+  const lastValue = values[count - 1];
+
+  const height = 176;
+  const top = 12;
+  const bottomPad = 26;
+  const plotHeight = height - top - bottomPad;
+  const padStart = isRtl ? 12 : 46;
+  const padEnd = isRtl ? 46 : 12;
+  const plotStart = padStart;
+  const plotEnd = Math.max(plotStart + 40, width - padEnd);
+  const plotWidth = plotEnd - plotStart;
+
+  const xFor = (index) => (isRtl
+    ? plotEnd - (plotWidth * index) / Math.max(1, count - 1)
+    : plotStart + (plotWidth * index) / Math.max(1, count - 1));
+  const yFor = (value) => top + ((domainMax - value * 100) / domain) * plotHeight;
+
+  const coords = values.map((value, index) => ({
+    x: xFor(index),
+    y: Math.max(top, Math.min(top + plotHeight, yFor(value))),
+    value,
+    epoch: index + 1,
+  }));
+  const path = coords.map((p, i) => `${i ? 'L' : 'M'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+  const baseY = top + plotHeight;
+  const area = `M ${coords[0].x.toFixed(1)} ${baseY} ${coords.map((p) => `L ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ')} L ${coords.at(-1).x.toFixed(1)} ${baseY} Z`;
+  const ticks = [];
+  for (let tick = domainMax; tick >= domainMin - 0.0001; tick -= step) {
+    ticks.push({ tick: Number(tick.toFixed(2)), y: yFor(tick) });
+  }
+
+  const seriesColor = series === 'train_acc' ? 'var(--accent)' : 'var(--brand)';
+  const seriesLabel = series === 'val_acc' ? copy.training.validation : copy.training.train;
+  const percentSign = copy.result.confidenceUnit;
+  const ChartArrow = isRtl ? ArrowLeft : ArrowRight;
+
+  return (
+    <article className="panel chart-panel reveal">
+      <div className="chart-header">
+        <div>
+          <h3>{copy.training.chartTitle}</h3>
+          <p>{copy.training.chartSubtitle}</p>
+        </div>
+        <span className="chart-current-value" style={{ color: seriesColor }}>
+          <Activity size={15} aria-hidden="true" />
+          {formatNumber(lastValue * 100, lang)}{percentSign}
+          <small>{copy.training.lastEpoch}</small>
+        </span>
+      </div>
+      <div className="chart-tabs" role="tablist" aria-label={copy.training.chartTitle}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={series === 'val_acc'}
+          className={`chart-tab ${series === 'val_acc' ? 'chart-tab--active' : ''}`}
+          onClick={() => setSeries('val_acc')}
+        >
+          <span className="legend-dot legend-dot--val" />{copy.training.validation}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={series === 'train_acc'}
+          className={`chart-tab ${series === 'train_acc' ? 'chart-tab--active' : ''}`}
+          onClick={() => setSeries('train_acc')}
+        >
+          <span className="legend-dot legend-dot--train" />{copy.training.train}
+        </button>
+      </div>
+      <div className="chart-frame" ref={frameRef} role="img" aria-label={`${copy.training.chartAria} — ${seriesLabel}`}>
+        <svg viewBox={`0 0 ${width} ${height}`} width={width} height={height} className="accuracy-chart">
+          <defs>
+            <linearGradient id="chartFill" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0%" stopColor={seriesColor} stopOpacity=".20" />
+              <stop offset="100%" stopColor={seriesColor} stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          {ticks.map(({ tick, y }) => (
+            <g key={tick}>
+              <line x1={plotStart} x2={plotEnd} y1={y} y2={y} className="chart-gridline" />
+              <text
+                x={isRtl ? width - 6 : 6}
+                y={y}
+                textAnchor={isRtl ? 'end' : 'start'}
+                dominantBaseline="middle"
+                className="chart-label"
+              >
+                {formatNumber(tick, lang)}{percentSign}
+              </text>
+            </g>
+          ))}
+          <path key={`area-${series}`} d={area} fill="url(#chartFill)" className="chart-area" />
+          <path
+            key={`line-${series}`}
+            d={path}
+            pathLength="1"
+            className="chart-line chart-line--animated"
+            style={{ stroke: seriesColor }}
+          />
+          {coords.map((point, index) => {
+            const isBest = index === bestIndex && series === 'val_acc';
+            return (
+              <g key={`${series}-${index}`}>
+                {isBest && <circle cx={point.x} cy={point.y} r="8" className="chart-dot-halo" />}
+                <circle
+                  cx={point.x}
+                  cy={point.y}
+                  r={isBest ? 4.4 : 3.1}
+                  className={isBest ? 'chart-dot chart-dot--best' : 'chart-dot'}
+                  style={{ stroke: seriesColor }}
+                >
+                  <title>{`${copy.training.epochShort} ${formatDigits(point.epoch, lang)}: ${formatNumber(point.value * 100, lang)}${percentSign}`}</title>
+                </circle>
+              </g>
+            );
+          })}
+          {[
+            { index: 0, anchor: isRtl ? 'end' : 'start', shift: 0 },
+            { index: Math.floor((count - 1) / 2), anchor: 'middle', shift: 0 },
+            { index: count - 1, anchor: isRtl ? 'start' : 'end', shift: 0 },
+          ].map(({ index, anchor }) => (
+            <text
+              key={index}
+              x={xFor(index)}
+              y={height - 6}
+              textAnchor={anchor}
+              className="chart-label chart-label--axis"
+            >
+              {copy.training.epochShort} {formatDigits(index + 1, lang)}
+            </text>
+          ))}
+        </svg>
+      </div>
+      <div className="chart-legend">
+        <span className="legend-dot" style={{ background: seriesColor }} /> {seriesLabel}
+        <span className="chart-legend-note">{formatDigits(count, lang)} {copy.training.epochSuffix}</span>
+        <ChartArrow size={14} aria-hidden="true" />
+      </div>
+    </article>
+  );
+}
+
 function App() {
+  const [lang, setLang] = useState(initialLang);
+  const [theme, setTheme] = useState(initialTheme);
+  const [voiceEnabled, setVoiceEnabled] = useState(initialVoice);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [activeNav, setActiveNav] = useState('overview');
+
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState('');
   const [result, setResult] = useState(null);
-  const [error, setError] = useState('');
-  const [cameraError, setCameraError] = useState('');
+  const [errorKey, setErrorKey] = useState('');
+  const [cameraErrorKey, setCameraErrorKey] = useState('');
+  const [scanHintKey, setScanHintKey] = useState('');
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [cameraOn, setCameraOn] = useState(false);
   const [autoScanning, setAutoScanning] = useState(false);
-  const [scanHint, setScanHint] = useState('');
-  const [liveStatus, setLiveStatus] = useState('مرحبًا بك في VoiceCash. شغّل الكاميرا الخلفية لبدء التعرّف الصوتي.');
+  const [facingMode, setFacingMode] = useState('environment');
+  const [streamVersion, setStreamVersion] = useState(0);
   const [apiOnline, setApiOnline] = useState(false);
+  const [metrics, setMetrics] = useState(FALLBACK_METRICS);
   const [speaking, setSpeaking] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [activeNav, setActiveNav] = useState('overview');
+  const [liveStatus, setLiveStatus] = useState('');
+
+  const copy = getCopy(lang);
+  const copyRef = useRef(copy);
+  const langRef = useRef(lang);
+  const apiOnlineRef = useRef(apiOnline);
+  const voiceEnabledRef = useRef(voiceEnabled);
   const audioRef = useRef(null);
   const speechRequestRef = useRef(0);
+  const analysisIdRef = useRef(0);
+  const analyzeImageRef = useRef(null);
   const uploadRef = useRef(null);
-  const cameraRef = useRef(null);
+  const phoneCameraRef = useRef(null);
   const videoRef = useRef(null);
   const streamRef = useRef(null);
   const canvasRef = useRef(null);
-  const zoneRef = useRef(null);
+
+  copyRef.current = copy;
+  langRef.current = lang;
+  apiOnlineRef.current = apiOnline;
+  voiceEnabledRef.current = voiceEnabled;
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.lang = lang === 'ar' ? 'ar-EG' : 'en';
+    root.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    root.dataset.theme = theme;
+    document.title = copy.meta.title;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0d1513' : '#f4f7f5');
+    document.querySelector('meta[name="description"]')?.setAttribute('content', copy.meta.description);
+    writeStored(STORAGE_KEYS.lang, lang);
+    writeStored(STORAGE_KEYS.theme, theme);
+    writeStored(STORAGE_KEYS.voice, voiceEnabled ? 'on' : 'off');
+  }, [lang, theme, voiceEnabled, copy]);
+
+  useEffect(() => {
+    setLiveStatus(result ? buildSpeech(result, lang, copy) : copy.speech.welcome);
+  }, [lang]);
 
   useEffect(() => {
     let alive = true;
-    let retryTimer;
+    let timer;
     const checkHealth = async () => {
       try {
-        const response = await fetch('/api/health');
+        const response = await fetch(apiUrl('/api/health'), { cache: 'no-store' });
         const data = response.ok ? await response.json() : null;
         if (!alive) return;
-        const ready = Boolean(data?.api_ready && data?.model_loaded);
-        setApiOnline(ready);
-        retryTimer = setTimeout(checkHealth, ready ? 4000 : 900);
+        setApiOnline(Boolean(data?.api_ready && data?.model_loaded));
+        timer = setTimeout(checkHealth, 6000);
       } catch {
-        if (alive) {
-          setApiOnline(false);
-          retryTimer = setTimeout(checkHealth, 1200);
-        }
+        if (!alive) return;
+        setApiOnline(false);
+        timer = setTimeout(checkHealth, 1500);
       }
     };
     checkHealth();
-    return () => { alive = false; clearTimeout(retryTimer); };
+    return () => { alive = false; clearTimeout(timer); };
   }, []);
 
   useEffect(() => {
-    if (!file) { setPreview(''); return undefined; }
+    let alive = true;
+    fetch(apiUrl('/api/metrics'), { cache: 'no-store' })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => {
+        if (alive && data?.history?.val_acc?.length && data?.history?.train_acc?.length) {
+          setMetrics(data);
+        }
+      })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, []);
+
+  useEffect(() => {
+    const sections = document.querySelectorAll('.reveal');
+    if (!('IntersectionObserver' in window)) {
+      sections.forEach((el) => el.classList.add('is-visible'));
+      return undefined;
+    }
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.06, rootMargin: '0px 0px -20px 0px' });
+    sections.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!file) {
+      setPreview('');
+      return undefined;
+    }
     const objectUrl = URL.createObjectURL(file);
     setPreview(objectUrl);
     return () => URL.revokeObjectURL(objectUrl);
   }, [file]);
+
+  const stopSpeech = useCallback(() => {
+    speechRequestRef.current += 1;
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    audioRef.current?.pause();
+    audioRef.current = null;
+    setSpeaking(false);
+  }, []);
 
   useEffect(() => () => {
     speechRequestRef.current += 1;
@@ -211,32 +543,63 @@ function App() {
   }, []);
 
   useEffect(() => {
-    if (cameraOn && videoRef.current && streamRef.current) {
-      videoRef.current.srcObject = streamRef.current;
-      videoRef.current.play().catch(() => {});
-    }
-  }, [cameraOn]);
+    const ids = ['overview', 'analyzer', 'training'];
+    const updateActiveNav = () => {
+      const line = window.innerHeight * 0.3;
+      let current = ids[0];
+      ids.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= line) current = id;
+      });
+      setActiveNav((prev) => (prev === current ? prev : current));
+    };
+    updateActiveNav();
+    window.addEventListener('scroll', updateActiveNav, { passive: true });
+    window.addEventListener('resize', updateActiveNav, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', updateActiveNav);
+      window.removeEventListener('resize', updateActiveNav);
+    };
+  }, []);
 
-  const speakArabic = useCallback(async (text, resultClassName = null) => {
+  useEffect(() => {
+    const video = videoRef.current;
+    if (cameraOn && video && streamRef.current) {
+      video.srcObject = streamRef.current;
+      video.play().catch(() => {});
+    }
+  }, [cameraOn, streamVersion]);
+
+  const speak = useCallback(async (text, options = {}) => {
+    const { className = null, accepted = false, auto = false, force = false } = options;
+    if (auto && !voiceEnabledRef.current) return false;
+
     const requestId = speechRequestRef.current + 1;
     speechRequestRef.current = requestId;
+    const activeCopy = copyRef.current;
+    const activeLang = langRef.current;
+
+    const noVoiceAvailable = () => {
+      setSpeaking(false);
+      setLiveStatus(`${text} ${activeLang === 'ar' ? activeCopy.speech.noVoiceAr : activeCopy.speech.noVoiceEn}`);
+      return false;
+    };
+
     const playResultFallback = () => {
       if (requestId !== speechRequestRef.current) return false;
-      const source = resultClassName && resultAudioFor(resultClassName);
-      if (!source || typeof window.Audio === 'undefined') {
-        setSpeaking(false);
-        return false;
-      }
+      const source = activeLang === 'ar' && accepted ? resultAudioFor(className) : null;
+      if (!source || typeof window.Audio === 'undefined') return noVoiceAvailable();
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
       audioRef.current?.pause();
       const audio = new window.Audio(source);
       audioRef.current = audio;
       audio.onended = () => setSpeaking(false);
-      audio.onerror = () => setSpeaking(false);
+      audio.onerror = () => { setSpeaking(false); setLiveStatus(`${text} ${activeCopy.speech.noVoiceAr}`); };
       setSpeaking(true);
+      setLiveStatus(text);
       audio.play().catch(() => {
         setSpeaking(false);
-        setLiveStatus(`${text} لم يتمكن المتصفح من تشغيل المقطع الصوتي. استخدم قارئ الشاشة لقراءة النتيجة.`);
+        setLiveStatus(`${text} ${activeCopy.speech.noVoiceAr}`);
       });
       return true;
     };
@@ -265,39 +628,83 @@ function App() {
       voices = synth.getVoices();
     }
     if (requestId !== speechRequestRef.current) return false;
-    const arabicVoice = voices.find((voice) => voice.lang.toLowerCase().startsWith('ar-eg'))
-      || voices.find((voice) => voice.lang.toLowerCase().startsWith('ar'));
-    if (!arabicVoice) return playResultFallback();
-    const utterance = new window.SpeechSynthesisUtterance(text);
-    utterance.lang = 'ar-EG';
-    utterance.voice = arabicVoice;
+    const voice = pickVoice(voices, activeLang);
+    if (!voice) return playResultFallback();
+
+    const spokenText = activeLang === 'ar' ? formalArabicSpeech(text) : text;
+    const utterance = new window.SpeechSynthesisUtterance(spokenText);
+    utterance.lang = activeLang === 'ar' ? 'ar-SA' : 'en-US';
+    utterance.voice = voice;
     utterance.rate = 0.9;
-    utterance.pitch = 1;
+    utterance.pitch = activeLang === 'ar' ? 0.82 : 1;
     utterance.onend = () => setSpeaking(false);
     utterance.onerror = () => setSpeaking(false);
     setSpeaking(true);
+    setLiveStatus(spokenText);
     synth.speak(utterance);
     return true;
   }, []);
 
   const closeCamera = useCallback(() => {
     setAutoScanning(false);
-    setScanHint('');
+    setScanHintKey('');
+    setCameraErrorKey('');
     streamRef.current?.getTracks().forEach((track) => track.stop());
     streamRef.current = null;
     setCameraOn(false);
-    setLiveStatus('تم إغلاق الكاميرا. يمكنك تشغيلها مرة أخرى أو اختيار صورة محفوظة.');
-  }, []);
+    const message = copyRef.current.speech.cameraClosed;
+    setLiveStatus(message);
+    speak(message, { auto: true });
+  }, [speak]);
+
+  const startCamera = useCallback(async (requestedMode = facingMode) => {
+    stopSpeech();
+    setCameraErrorKey('');
+    setScanHintKey('');
+    setResult(null);
+    setErrorKey('');
+    const activeCopy = copyRef.current;
+
+    if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+      setCameraErrorKey('insecure');
+      setLiveStatus(activeCopy.errors.insecure);
+      speak(activeCopy.errors.insecure, { force: true });
+      return;
+    }
+    try {
+      streamRef.current?.getTracks().forEach((track) => track.stop());
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: requestedMode }, width: { ideal: 1280 }, height: { ideal: 720 } },
+        audio: false,
+      });
+      streamRef.current = stream;
+      setFacingMode(requestedMode);
+      setCameraOn(true);
+      setAutoScanning(true);
+      setStreamVersion((version) => version + 1);
+      setLiveStatus(activeCopy.speech.cameraReady);
+      speak(activeCopy.speech.cameraReady, { auto: true });
+    } catch (exception) {
+      const key = exception.name === 'NotAllowedError' || exception.name === 'SecurityError'
+        ? 'denied'
+        : exception.name === 'NotFoundError' || exception.name === 'OverconstrainedError'
+          ? 'notFound'
+          : 'cameraBusy';
+      const message = activeCopy.errors[key];
+      setCameraErrorKey(key);
+      setLiveStatus(message);
+      speak(message, { force: true });
+    }
+  }, [facingMode, speak, stopSpeech]);
 
   useEffect(() => {
     if (!cameraOn || !autoScanning) return undefined;
     let cancelled = false;
     let retryTimer;
     let requestController;
-    let previousClass = '';
-    let stableReads = 0;
-    let uncertainReads = 0;
-    let hintShown = false;
+    let announcedClass = '';
+    let announcementInProgress = false;
+    let lastAnnouncementAt = 0;
     const scanCanvas = document.createElement('canvas');
     const context = scanCanvas.getContext('2d', { alpha: false });
 
@@ -307,8 +714,10 @@ function App() {
 
     const scanFrame = async () => {
       if (cancelled) return;
-      if (!apiOnline) {
-        scheduleNext(350);
+      const activeCopy = copyRef.current;
+      const activeLang = langRef.current;
+      if (!apiOnlineRef.current) {
+        scheduleNext(450);
         return;
       }
       const video = videoRef.current;
@@ -316,7 +725,6 @@ function App() {
         scheduleNext(250);
         return;
       }
-
       if (!drawViewfinderCrop(video, scanCanvas, context, 768)) {
         scheduleNext(250);
         return;
@@ -333,54 +741,54 @@ function App() {
       formData.append('file', capturedFile);
       requestController = new AbortController();
       try {
-        const response = await fetch('/api/predict', {
+        const response = await fetch(apiUrl('/api/predict'), {
           method: 'POST', body: formData, signal: requestController.signal,
         });
         const payload = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(payload.detail || 'تعذر تحليل الصورة الآن.');
+        if (!response.ok) {
+          const key = response.status === 503 ? 'modelOffline' : 'serverError';
+          setCameraErrorKey(key);
+          if (response.status === 503) setApiOnline(false);
+          scheduleNext(1300);
+          return;
+        }
         if (cancelled) return;
         setApiOnline(true);
-        setCameraError('');
+        setCameraErrorKey('');
 
         if (!payload.accepted) {
-          previousClass = '';
-          stableReads = 0;
-          uncertainReads += 1;
-          if (uncertainReads >= 4 && !hintShown) {
-            hintShown = true;
-            setScanHint('مش واضح بعد. قرّب الورقة حتى تملأ معظم الإطار من دون قصّ الأطراف، وثبّت الهاتف وحسّن الإضاءة.');
-          }
           scheduleNext();
           return;
         }
 
-        uncertainReads = 0;
-        hintShown = false;
-        setScanHint('');
-        if (payload.class_name === previousClass) {
-          stableReads += 1;
-        } else {
-          previousClass = payload.class_name;
-          stableReads = 1;
-        }
-
-        if (stableReads >= 2) {
+        setScanHintKey('');
+        const now = Date.now();
+        if (
+          payload.class_name !== announcedClass
+          && !announcementInProgress
+          && now - lastAnnouncementAt >= 1200
+        ) {
+          announcedClass = payload.class_name;
+          lastAnnouncementAt = now;
+          announcementInProgress = true;
           setFile(capturedFile);
           setResult(payload);
-          setCameraError('');
-          setScanHint('');
-          setAutoScanning(false);
-          const speech = resultSpeech(payload);
-          setLiveStatus(speech);
-          speakArabic(speech, payload.class_name);
-          return;
+          setCameraErrorKey('');
+          setScanHintKey('');
+          const speech = buildSpeech(payload, activeLang, activeCopy);
+          speak(speech, { className: payload.class_name, accepted: true, auto: true });
+          window.setTimeout(() => {
+            announcementInProgress = false;
+            scheduleNext(700);
+          }, 2200);
+        } else {
+          scheduleNext();
         }
-        scheduleNext();
       } catch (exception) {
         if (cancelled || exception.name === 'AbortError') return;
         setApiOnline(false);
-        setCameraError('خدمة التعرّف غير جاهزة الآن. جاري إعادة الاتصال والمحاولة تلقائيًا.');
-        scheduleNext(1000);
+        setCameraErrorKey('modelOffline');
+        scheduleNext(1200);
       }
     };
 
@@ -390,22 +798,23 @@ function App() {
       clearTimeout(retryTimer);
       requestController?.abort();
     };
-  }, [cameraOn, autoScanning, apiOnline, speakArabic]);
+  }, [cameraOn, autoScanning, speak]);
 
   const acceptFile = useCallback((nextFile) => {
     setAutoScanning(false);
     setResult(null);
-    setError('');
+    setErrorKey('');
     if (!nextFile) return;
     if (!nextFile.type.startsWith('image/')) {
-      setError('من فضلك اختار صورة بصيغة JPG أو PNG أو WEBP.');
+      setErrorKey('unsupported');
       return;
     }
-    if (nextFile.size > 8 * 1024 * 1024) {
-      setError('حجم الصورة أكبر من ٨ ميجابايت. اختار صورة أصغر عشان التحليل يشتغل بسرعة.');
+    if (nextFile.size > MAX_UPLOAD_BYTES) {
+      setErrorKey('tooLarge');
       return;
     }
     setFile(nextFile);
+    window.setTimeout(() => analyzeImageRef.current?.(nextFile), 0);
   }, []);
 
   const onDrop = (event) => {
@@ -416,126 +825,116 @@ function App() {
 
   const analyzeImage = async (imageFile) => {
     if (!imageFile) return;
+    const analysisId = analysisIdRef.current + 1;
+    analysisIdRef.current = analysisId;
     setFile(imageFile);
     setIsAnalyzing(true);
-    setError('');
+    setErrorKey('');
     setResult(null);
-    setLiveStatus('تم التقاط الصورة. جارٍ التعرّف على الفئة.');
-    speakArabic('تم التقاط الصورة. جارٍ التعرّف على فئة العملة.');
+    const activeCopy = copyRef.current;
+
     const formData = new FormData();
     formData.append('file', imageFile);
     try {
-      const response = await fetch('/api/predict', { method: 'POST', body: formData });
+      const response = await fetch(apiUrl('/api/predict'), { method: 'POST', body: formData });
       const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.detail || 'ما قدرناش نحلل الصورة دلوقتي. حاول مرة تانية.');
+      if (analysisId !== analysisIdRef.current) return;
+      if (!response.ok) {
+        const message = statusMessageForResponse({ status: response.status, detail: payload.detail }, activeCopy);
+        setErrorKey(statusKeyFromMessage(activeCopy, message));
+        setLiveStatus(message);
+        speak(message, { force: true });
+        if (response.status === 503 || response.status >= 500) setApiOnline(false);
+        return;
+      }
       setResult(payload);
       setApiOnline(true);
-      const speech = resultSpeech(payload);
-      setLiveStatus(speech);
-      speakArabic(speech, payload.accepted ? payload.class_name : null);
-    } catch (exception) {
-      const message = exception.message || 'تعذر الاتصال بخدمة التعرّف. حاول مرة أخرى.';
-      setError(message);
+      const speech = buildSpeech(payload, langRef.current, copyRef.current);
+      speak(speech, { className: payload.accepted ? payload.class_name : null, accepted: !!payload.accepted, auto: true });
+    } catch {
+      if (analysisId !== analysisIdRef.current) return;
+      const message = activeCopy.errors.network;
+      setErrorKey('network');
       setLiveStatus(message);
-      speakArabic(message);
+      speak(message, { force: true });
       setApiOnline(false);
     } finally {
-      setIsAnalyzing(false);
+      if (analysisId === analysisIdRef.current) setIsAnalyzing(false);
     }
   };
-
   const predict = () => {
     if (!file) {
-      const message = 'اختار صورة أو شغّل الكاميرا وصوّر ورقة نقدية أولًا.';
-      setError(message);
+      const message = copy.errors.noFile;
+      setErrorKey('noFile');
       setLiveStatus(message);
-      speakArabic(message);
+      speak(message, { force: true });
       return;
     }
     analyzeImage(file);
   };
-
-  const startCamera = async () => {
-    setCameraError('');
-    setScanHint('');
-    setResult(null);
-    setError('');
-    setLiveStatus('جارٍ تشغيل الكاميرا والبحث التلقائي عن العملة.');
-    if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
-      const message = 'الكاميرا المباشرة تحتاج متصفحًا حديثًا واتصالًا آمنًا. افتح الرابط عبر HTTPS أو استخدم اختيار صورة.';
-      setCameraError(message);
-      setLiveStatus(message);
-      speakArabic(message);
-      return;
-    }
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } },
-        audio: false,
-      });
-      streamRef.current = stream;
-      setCameraOn(true);
-      setAutoScanning(true);
-      const message = 'الكاميرا جاهزة. ضع الورقة داخل الإطار وثبّت الهاتف لحظة؛ سيبحث VoiceCash عنها وينطق الفئة تلقائيًا. يمكنك أيضًا التقاطها يدويًا.';
-      setLiveStatus(message);
-      speakArabic(message);
-    } catch (exception) {
-      const message = exception.name === 'NotAllowedError' || exception.name === 'SecurityError'
-        ? 'صلاحية الكاميرا مرفوضة. اسمح للمتصفح باستخدام الكاميرا، أو اختر صورة محفوظة.'
-        : exception.name === 'NotFoundError'
-          ? 'لم يتم العثور على كاميرا. يمكنك اختيار صورة محفوظة بدلًا منها.'
-          : 'تعذر تشغيل الكاميرا. تأكد من أنها غير مستخدمة في تطبيق آخر، أو اختر صورة محفوظة.';
-      setCameraError(message);
-      setLiveStatus(message);
-      speakArabic(message);
-    }
-  };
+  analyzeImageRef.current = analyzeImage;
 
   const capturePhoto = async () => {
     setAutoScanning(false);
     const video = videoRef.current;
     const canvas = canvasRef.current;
+    const activeCopy = copyRef.current;
     if (!video || !canvas || video.videoWidth === 0 || video.videoHeight === 0) {
-      const message = 'الكاميرا لم تجهز بعد. انتظر لحظة ثم التقط الصورة مرة أخرى.';
-      setCameraError(message);
-      setLiveStatus(message);
-      speakArabic(message);
+      setCameraErrorKey('cameraNotReady');
+      setLiveStatus(activeCopy.errors.cameraNotReady);
+      speak(activeCopy.errors.cameraNotReady, { force: true });
       return;
     }
     if (!drawViewfinderCrop(video, canvas, canvas.getContext('2d', { alpha: false }), null)) {
-      const message = 'تعذر تجهيز منطقة الإطار. انتظر لحظة ثم التقط الصورة مرة أخرى.';
-      setCameraError(message);
-      setLiveStatus(message);
-      speakArabic(message);
+      setCameraErrorKey('cropFailed');
+      setLiveStatus(activeCopy.errors.cropFailed);
+      speak(activeCopy.errors.cropFailed, { force: true });
       return;
     }
     const imageBlob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.9));
     if (!imageBlob) {
-      const message = 'لم نتمكن من حفظ الصورة الملتقطة. حاول مرة أخرى.';
-      setCameraError(message);
-      setLiveStatus(message);
-      speakArabic(message);
+      setCameraErrorKey('captureFailed');
+      setLiveStatus(activeCopy.errors.captureFailed);
+      speak(activeCopy.errors.captureFailed, { force: true });
       return;
     }
-    setCameraError('');
+    setCameraErrorKey('');
     const capturedFile = new File([imageBlob], `voicecash-${Date.now()}.jpg`, { type: 'image/jpeg' });
     await analyzeImage(capturedFile);
   };
 
   const readAloud = () => {
     if (speaking) {
-      speechRequestRef.current += 1;
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-      audioRef.current?.pause();
-      audioRef.current = null;
-      setSpeaking(false);
+      stopSpeech();
+      setLiveStatus(copy.speech.stopped);
       return;
     }
     const spokenText = result
-      ? resultSpeech(result)
-      : 'أهلًا بك في VoiceCash. شغّل الكاميرا الخلفية واسمح للمتصفح باستخدامها، ثم ضع الورقة داخل الإطار وثبّت الهاتف لحظة. سيبحث VoiceCash عنها وينطق الفئة تلقائيًا، ويمكنك التقاطها يدويًا أو اختيار صورة محفوظة.';
+      ? buildSpeech(result, lang, copy)
+      : copy.speech.welcome;
     setLiveStatus(spokenText);
-    speakArabic(spokenText, result?.accepted ? result.class_name : null);
+    speak(spokenText, {
+      className: result?.accepted ? result.class_name : null,
+      accepted: !!result?.accepted,
+      force: true,
+    });
+  };
+
+  const toggleVoice = () => {
+    if (voiceEnabled) {
+      setVoiceEnabled(false);
+      stopSpeech();
+      setLiveStatus(copy.speech.stopped);
+    } else {
+      setVoiceEnabled(true);
+      const spokenText = result ? buildSpeech(result, lang, copy) : copy.speech.welcome;
+      setLiveStatus(spokenText);
+      speak(spokenText, {
+        className: result?.accepted ? result.class_name : null,
+        accepted: !!result?.accepted,
+        force: true,
+      });
+    }
   };
 
   const scrollTo = (id) => {
@@ -545,52 +944,162 @@ function App() {
   };
 
   const navItems = [
-    { id: 'overview', label: 'الرئيسية', icon: Layers3 },
-    { id: 'analyzer', label: 'الكاميرا', icon: Camera },
-    { id: 'training', label: 'أداء النموذج', icon: BarChart3 },
+    { id: 'overview', label: copy.nav.overview, icon: Layers3 },
+    { id: 'analyzer', label: copy.nav.analyzer, icon: Camera },
+    { id: 'training', label: copy.nav.training, icon: BarChart3 },
+  ];
+
+  const Arrow = lang === 'ar' ? ArrowLeft : ArrowRight;
+  const BackArrow = lang === 'ar' ? ChevronLeft : ChevronRight;
+
+  const bestValAcc = (metrics.best_val_acc ?? 0.9976) * 100;
+  const testAcc = (metrics.test_acc ?? 1.0) * 100;
+  const epochsCount = metrics.history?.val_acc?.length ?? 15;
+  const bestEpoch = metrics.best_epoch ?? 14;
+  const classNames = metrics.class_names || FALLBACK_METRICS.class_names;
+  const uniqueDenominations = useMemo(() => {
+    const set = new Set(classNames.map((name) => String(name).replace(/\s*\(new\)/i, '')));
+    return [...set].sort((a, b) => Number(a) - Number(b));
+  }, [classNames]);
+
+  const percentSign = copy.result.confidenceUnit;
+  const stats = [
+    {
+      icon: Activity,
+      tone: 'green',
+      kicker: copy.stats.bestVal.kicker,
+      value: `${formatNumber(bestValAcc, lang)}${percentSign}`,
+      caption: copy.stats.bestVal.caption,
+    },
+    {
+      icon: BadgeCheck,
+      tone: 'sand',
+      kicker: copy.stats.testAcc.kicker,
+      value: `${formatNumber(testAcc, lang)}${percentSign}`,
+      caption: copy.stats.testAcc.caption,
+    },
+    {
+      icon: Clock3,
+      tone: 'lavender',
+      kicker: copy.stats.bestEpoch.kicker,
+      value: formatDigits(bestEpoch, lang),
+      caption: copy.stats.bestEpoch.caption,
+    },
+    {
+      icon: Coins,
+      tone: 'blue',
+      kicker: copy.stats.denominations.kicker,
+      value: formatDigits(uniqueDenominations.length, lang),
+      caption: copy.stats.denominations.caption,
+    },
   ];
 
   return (
-    <div className="app-shell" dir="rtl">
-      <a className="skip-link" href="#analyzer">انتقل مباشرة إلى الكاميرا والتحليل</a>
+    <div className="app-shell">
+      <a className="skip-link" href="#analyzer">{copy.meta.skip}</a>
       <div className="sr-only" role="status" aria-live="assertive" aria-atomic="true">{liveStatus}</div>
-      <aside className={`sidebar ${mobileMenuOpen ? 'sidebar--open' : ''}`} aria-label="القائمة الرئيسية">
+
+      <div
+        className={`sidebar-backdrop ${mobileMenuOpen ? 'sidebar-backdrop--visible' : ''}`}
+        onClick={() => setMobileMenuOpen(false)}
+        aria-hidden="true"
+      />
+      <aside className={`sidebar ${mobileMenuOpen ? 'sidebar--open' : ''}`} aria-label={copy.nav.section}>
         <div className="brand-lockup">
           <div className="brand-symbol"><Coins size={22} strokeWidth={1.8} /></div>
-          <div><div className="brand-name" dir="ltr">VoiceCash</div><div className="brand-caption">مساعد ناطق لفئات العملة</div></div>
+          <div>
+            <div className="brand-name" dir="ltr">VoiceCash</div>
+            <div className="brand-caption">{copy.brand.caption}</div>
+          </div>
+          <button
+            className="sidebar-close icon-button"
+            onClick={() => setMobileMenuOpen(false)}
+            aria-label={copy.topbar.closeMenu}
+          >
+            <X size={18} />
+          </button>
         </div>
-        <div className="sidebar-section-label">القائمة</div>
+        <div className="sidebar-section-label">{copy.nav.section}</div>
         <nav className="nav-list">
           {navItems.map(({ id, label, icon: Icon }) => (
-            <button key={id} className={`nav-link ${activeNav === id ? 'nav-link--active' : ''}`} onClick={() => scrollTo(id)}>
-              <Icon size={18} strokeWidth={1.8} /><span>{label}</span>
+            <button
+              key={id}
+              type="button"
+              className={`nav-link ${activeNav === id ? 'nav-link--active' : ''}`}
+              onClick={() => scrollTo(id)}
+              aria-current={activeNav === id ? 'page' : undefined}
+            >
+              <Icon size={18} strokeWidth={1.8} />
+              <span>{label}</span>
               {activeNav === id && <span className="nav-indicator" />}
             </button>
           ))}
         </nav>
         <div className="sidebar-note">
           <div className="sidebar-note-icon"><Sparkles size={17} /></div>
-          <p>أداة تعرّف بصري على فئات الجنيه المصري، مدعومة بنموذج تعلم عميق.</p>
-          <span>نسخة تجريبية · ٠١</span>
+          <p>{copy.brand.note}</p>
+          <span>{copy.brand.version}</span>
         </div>
         <div className="sidebar-bottom">
-          <div className="sidebar-status"><span className={`status-dot ${apiOnline ? 'status-dot--online' : ''}`} />{apiOnline ? 'المحلّل متصل' : 'المحلّل بانتظار التشغيل'}</div>
-          <div className="sidebar-copyright">صُمّم بعناية · ٢٠٢٦</div>
+          <div className="sidebar-status">
+            <span className={`status-dot ${apiOnline ? 'status-dot--online' : ''}`} />
+            {apiOnline ? copy.topbar.onlineStatus : copy.topbar.offlineStatus}
+          </div>
+          <div className="sidebar-copyright">{copy.brand.designed}</div>
         </div>
       </aside>
 
       <main className="main-content" id="overview">
         <header className="topbar">
           <div className="topbar-right">
-            <button className="mobile-menu-button icon-button" onClick={() => setMobileMenuOpen((open) => !open)} aria-label={mobileMenuOpen ? 'إغلاق القائمة' : 'فتح القائمة'}>
+            <button
+              className="mobile-menu-button icon-button"
+              onClick={() => setMobileMenuOpen((open) => !open)}
+              aria-label={mobileMenuOpen ? copy.topbar.closeMenu : copy.topbar.openMenu}
+              aria-expanded={mobileMenuOpen}
+            >
               {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
             </button>
-            <div className="breadcrumb"><span>مساحة العمل</span><ChevronLeft size={15} /><strong>لوحة التعرّف</strong></div>
+            <div className="breadcrumb">
+              <span>{copy.topbar.workspace}</span>
+              <BackArrow size={15} aria-hidden="true" />
+              <strong>{copy.topbar.dashboard}</strong>
+            </div>
           </div>
           <div className="topbar-actions">
-            <div className={`connection-pill ${apiOnline ? 'connection-pill--online' : ''}`} role="status" aria-label={apiOnline ? 'خدمة التعرّف جاهزة' : 'خدمة التعرّف غير جاهزة'}><span className="status-dot" />{apiOnline ? 'النموذج جاهز' : 'النموذج غير جاهز'}</div>
-            <button className={`sound-button ${speaking ? 'sound-button--active' : ''}`} onClick={readAloud} aria-label={speaking ? 'إيقاف الإرشاد الصوتي' : 'استمع إلى إرشادات استخدام VoiceCash'}>
-              {speaking ? <VolumeX size={17} aria-hidden="true" /> : <Volume2 size={17} aria-hidden="true" />}<span>{speaking ? 'إيقاف الصوت' : 'اسمع الإرشادات'}</span>
+            <div
+              className={`connection-pill ${apiOnline ? 'connection-pill--online' : ''}`}
+              role="status"
+              aria-label={apiOnline ? copy.topbar.modelReadyAria : copy.topbar.modelOfflineAria}
+              title={apiOnline ? copy.topbar.modelReadyAria : copy.topbar.modelOfflineAria}
+            >
+              <span className="status-dot" />
+              <span className="connection-label">{apiOnline ? copy.topbar.modelReady : copy.topbar.modelOffline}</span>
+            </div>
+            <button
+              className={`icon-button control-button ${voiceEnabled ? 'control-button--active' : ''}`}
+              onClick={toggleVoice}
+              aria-label={voiceEnabled ? copy.topbar.voiceOnAria : copy.topbar.voiceOffAria}
+              title={voiceEnabled ? copy.topbar.voiceOn : copy.topbar.voiceOff}
+            >
+              {voiceEnabled ? <Volume2 size={18} aria-hidden="true" /> : <VolumeX size={18} aria-hidden="true" />}
+            </button>
+            <button
+              className="lang-button"
+              onClick={() => setLang((current) => (current === 'ar' ? 'en' : 'ar'))}
+              aria-label={copy.topbar.switchLang}
+              title={copy.topbar.switchLang}
+            >
+              <Languages size={16} aria-hidden="true" />
+              <span dir="ltr">{lang === 'ar' ? 'EN' : 'عربي'}</span>
+            </button>
+            <button
+              className="icon-button control-button"
+              onClick={() => setTheme((current) => (current === 'dark' ? 'light' : 'dark'))}
+              aria-label={theme === 'dark' ? copy.topbar.toLight : copy.topbar.toDark}
+              title={theme === 'dark' ? copy.topbar.lightMode : copy.topbar.darkMode}
+            >
+              {theme === 'dark' ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
             </button>
           </div>
         </header>
@@ -598,142 +1107,376 @@ function App() {
         <div className="page-wrap">
           <section className="hero-card" aria-labelledby="hero-title">
             <div className="hero-copy">
-              <div className="eyebrow"><span className="eyebrow-dot" /> VoiceCash · مساعد صوتي للعملة</div>
-              <h1 id="hero-title">وجّه الكاميرا،<br /><span>واسمع الفئة.</span></h1>
-              <p>افتح الكاميرا وضع الورقة داخل الإطار؛ VoiceCash يفحصها تلقائيًا وينطق الفئة فور ثبات القراءة، مع زر التقاط يدوي في أي وقت.</p>
-              <button className="primary-button hero-button" onClick={() => scrollTo('analyzer')} aria-label="انتقل إلى تشغيل الكاميرا">ابدأ بالكاميرا <ArrowLeft size={17} aria-hidden="true" /></button>
+              <div className="eyebrow"><span className="eyebrow-dot" /> {copy.hero.eyebrow}</div>
+              <h1 id="hero-title">{copy.hero.titleOne}<br /><span>{copy.hero.titleTwo}</span></h1>
+              <p>{copy.hero.description}</p>
+              <button className="hero-button" onClick={() => scrollTo('analyzer')}>
+                <span className="hero-button-icon"><Camera size={18} strokeWidth={2} aria-hidden="true" /></span>
+                <span className="hero-button-label">{copy.hero.cta}</span>
+                <span className="hero-button-arrow"><Arrow size={17} aria-hidden="true" /></span>
+              </button>
             </div>
             <div className="hero-visual" aria-hidden="true">
-              <div className="hero-orbit hero-orbit--one" /><div className="hero-orbit hero-orbit--two" />
+              <div className="hero-orbit hero-orbit--one" />
+              <div className="hero-orbit hero-orbit--two" />
               <div className="hero-glow" />
-              <div className="hero-currency-card"><span className="currency-emblem">ج</span><div className="currency-lines"><i /><i /><i /></div><span className="currency-amount">٢٠٠</span><span className="currency-currency">جنيه مصري</span></div>
-              <div className="hero-float hero-float--top"><Sparkles size={15} /><span>تحليل بصري ذكي</span></div>
-              <div className="hero-float hero-float--bottom"><span className="float-check"><Check size={12} /></span><span>٩ فئات مدعومة</span></div>
+              <div className="hero-currency-card">
+                <span className="currency-emblem">{copy.hero.cardEmblem}</span>
+                <div className="currency-lines"><i /><i /><i /></div>
+                <span className="currency-amount">{formatDigits(200, lang)}</span>
+                <span className="currency-currency">{copy.hero.cardCurrency}</span>
+              </div>
+              <div className="hero-float hero-float--top"><Sparkles size={15} /><span>{copy.hero.floatOne}</span></div>
+              <div className="hero-float hero-float--bottom"><span className="float-check"><Check size={12} /></span><span>{copy.hero.floatTwo}</span></div>
             </div>
-            <div className="hero-footnote"><ShieldCheck size={14} /> تُحلّل الصور على خادم المشروع ولا تُحفَظ بعد اكتمال الطلب</div>
+            <div className="hero-footnote"><ShieldCheck size={14} /> {copy.hero.footnote}</div>
           </section>
 
-          <section className="stats-grid" aria-label="ملخص النموذج">
-            <article className="stat-card"><div className="stat-top"><span className="stat-icon stat-icon--green"><FileImage size={18} /></span><span className="stat-kicker">اختبار محفوظ</span></div><div className="stat-value">٢٠٨</div><div className="stat-caption">صورة اختبار؛ لا تمثل تصوير الهاتف</div></article>
-            <article className="stat-card"><div className="stat-top"><span className="stat-icon stat-icon--sand"><FileImage size={18} /></span><span className="stat-kicker">بيانات التدريب</span></div><div className="stat-value">٢٬٥٩٦</div><div className="stat-caption">صورة ضمن مجموعة التدريب</div></article>
-            <article className="stat-card"><div className="stat-top"><span className="stat-icon stat-icon--blue"><Layers3 size={18} /></span><span className="stat-kicker">تغطية الفئات</span></div><div className="stat-value">٠٩</div><div className="stat-caption">فئات مختلفة للجنيه المصري</div></article>
-            <article className="stat-card"><div className="stat-top"><span className="stat-icon stat-icon--lavender"><Clock3 size={18} /></span><span className="stat-kicker">أفضل دورة تدريب</span></div><div className="stat-value">١٤</div><div className="stat-caption">من أصل ١٥ دورة تدريبية</div></article>
+          <section className="stats-grid" aria-label={copy.stats.label}>
+            {stats.map(({ icon: Icon, tone, kicker, value, caption }, index) => (
+              <article className="stat-card reveal" style={{ '--delay': `${index * 70}ms` }} key={kicker}>
+                <div className="stat-top">
+                  <span className={`stat-icon stat-icon--${tone}`}><Icon size={18} /></span>
+                  <span className="stat-kicker">{kicker}</span>
+                </div>
+                <div className="stat-value">{value}</div>
+                <div className="stat-caption">{caption}</div>
+              </article>
+            ))}
           </section>
 
-          <section className="section-heading analyzer-heading" id="analyzer" aria-labelledby="analyzer-title">
-            <div><div className="section-eyebrow">تجربة صوتية أولًا</div><h2 id="analyzer-title">وجّه الكاميرا واسمع النتيجة</h2><p>يبدأ المسح تلقائيًا عند تشغيل الكاميرا، مع تأكيد القراءة قبل نطق الفئة.</p></div>
-            <div className="private-label"><ShieldCheck size={15} aria-hidden="true" /> معالجة خاصة</div>
-          </section>
-
-          <section className="analyzer-grid" aria-label="الكاميرا المباشرة والتعرّف الصوتي">
-            <article className="panel upload-panel">
-              <div className="panel-title-row"><div><h3 id="camera-title">الكاميرا المباشرة</h3><p>تعمل بالكاميرا الخلفية على الهاتف، أو بأي كاميرا متاحة.</p></div><div className="panel-step">٠١ <span>/ ٠٢</span></div></div>
-              <section className="camera-live-panel" aria-labelledby="camera-title">
-                {cameraOn ? <>
-                  <div className="live-video-shell">
-                    <video ref={videoRef} autoPlay muted playsInline aria-label="بث مباشر من الكاميرا الخلفية. وجّه الهاتف نحو الورقة النقدية." />
-                    <div className={`camera-viewfinder ${autoScanning ? 'camera-viewfinder--scanning' : ''}`} aria-hidden="true" />
-                    <div className="camera-live-badge"><span className={`status-dot ${apiOnline ? 'status-dot--online' : ''}`} /> {autoScanning ? (apiOnline ? 'بحث تلقائي نشط' : 'تجهيز المحلّل…') : 'الكاميرا تعمل'}</div>
+          <section className="how-section reveal" aria-labelledby="how-title">
+            <div className="section-heading">
+              <div>
+                <div className="section-eyebrow">{copy.how.eyebrow}</div>
+                <h2 id="how-title">{copy.how.title}</h2>
+                <p>{copy.how.subtitle}</p>
+              </div>
+            </div>
+            <div className="how-grid">
+              {copy.how.steps.map((step, index) => (
+                <article className="how-card" key={step.title} style={{ '--delay': `${index * 90}ms` }}>
+                  <div className="how-step-num">{formatDigits(index + 1, lang)}</div>
+                  <div>
+                    <h3>{step.title}</h3>
+                    <p>{step.text}</p>
                   </div>
-                  <p className="camera-guidance"><Camera size={17} aria-hidden="true" /><span>ضع الورقة داخل الإطار حتى تظهر كاملة وكبيرة، من دون قصّ الأطراف أو انعكاس ضوء، وثبّت الهاتف لحظة.</span></p>
-                  {scanHint && <p className="scan-hint" role="status"><CircleHelp size={16} aria-hidden="true" />{scanHint}</p>}
-                  <div className="live-camera-actions">
-                    <button className="capture-button" onClick={capturePhoto} disabled={isAnalyzing} aria-label="التقط صورة للعملة يدويًا الآن، ثم حللها وانطق الفئة">
-                      {isAnalyzing ? <><LoaderCircle size={21} className="spin" aria-hidden="true" /> جارٍ التعرّف...</> : <><Camera size={21} aria-hidden="true" /> {autoScanning ? 'التقط يدويًا الآن' : 'التقط العملة'}</>}
+                </article>
+              ))}
+            </div>
+          </section>
+
+          <section className="section-heading analyzer-heading reveal" id="analyzer" aria-labelledby="analyzer-title">
+            <div>
+              <div className="section-eyebrow">{copy.analyzer.eyebrow}</div>
+              <h2 id="analyzer-title">{copy.analyzer.title}</h2>
+              <p>{copy.analyzer.subtitle}</p>
+            </div>
+            <div className="private-label"><ShieldCheck size={15} aria-hidden="true" /> {copy.analyzer.privacy}</div>
+          </section>
+
+          <section className="analyzer-grid" aria-label={copy.analyzer.title}>
+            <article className="panel upload-panel reveal">
+              <div className="panel-title-row">
+                <div>
+                  <h3>{copy.camera.title}</h3>
+                  <p>{copy.camera.subtitle}</p>
+                </div>
+                <div className="panel-step" dir="ltr">{copy.camera.step}</div>
+              </div>
+
+              <section className="camera-live-panel" aria-label={copy.camera.title}>
+                {cameraOn ? (
+                  <>
+                    <div className="live-video-shell">
+                      <video ref={videoRef} autoPlay muted playsInline aria-label={copy.camera.videoAria} />
+                      <div className={`camera-viewfinder ${autoScanning ? 'camera-viewfinder--scanning' : ''}`} aria-hidden="true">
+                        {autoScanning && <span className="scan-beam" />}
+                        <span className="corner corner--tl" /><span className="corner corner--tr" />
+                        <span className="corner corner--bl" /><span className="corner corner--br" />
+                      </div>
+                      <div className="camera-live-badge">
+                        <span className={`status-dot ${apiOnline ? 'status-dot--online' : ''}`} />
+                        {autoScanning
+                          ? (apiOnline ? copy.camera.liveScanning : copy.camera.livePreparing)
+                          : copy.camera.liveIdle}
+                      </div>
+                      <button
+                        type="button"
+                        className="camera-flip-button"
+                        onClick={() => startCamera(facingMode === 'environment' ? 'user' : 'environment')}
+                        aria-label={copy.camera.flipAria}
+                        title={copy.camera.flip}
+                      >
+                        <RefreshCw size={16} aria-hidden="true" />
+                      </button>
+                    </div>
+                    <p className="camera-guidance"><Camera size={17} aria-hidden="true" /><span>{copy.camera.guidance}</span></p>
+                    {scanHintKey && <Notice tone="warning" icon={CircleHelp}>{copy.errors[scanHintKey]}</Notice>}
+                    <div className="live-camera-actions">
+                      <button
+                        className="capture-button"
+                        onClick={capturePhoto}
+                        disabled={isAnalyzing}
+                        aria-label={copy.camera.captureAria}
+                      >
+                        {isAnalyzing
+                          ? <><LoaderCircle size={20} className="spin" aria-hidden="true" /> {copy.camera.capturing}</>
+                          : <><Camera size={20} aria-hidden="true" /> {autoScanning ? copy.camera.captureAuto : copy.camera.capture}</>}
+                      </button>
+                      <button className="stop-camera-button" onClick={closeCamera} aria-label={copy.camera.stopAria}>
+                        {copy.camera.stop}
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <div className="camera-idle">
+                    <div className="camera-idle-icon"><Camera size={26} aria-hidden="true" /></div>
+                    <strong>{copy.camera.idleTitle}</strong>
+                    <span>{copy.camera.idleText}</span>
+                    <button className="camera-start-button" onClick={() => startCamera(facingMode)}>
+                      <Camera size={19} aria-hidden="true" /> {copy.camera.start}
                     </button>
-                    <button className="stop-camera-button" onClick={closeCamera} aria-label="إيقاف بث الكاميرا">إيقاف الكاميرا</button>
+                    <small>{copy.camera.idleNote}</small>
                   </div>
-                </> : <div className="camera-idle">
-                  <div className="camera-idle-icon"><Camera size={25} aria-hidden="true" /></div>
-                  <strong>افتح بث الكاميرا الخلفية</strong>
-                  <span>بعد السماح بالكاميرا، ضع العملة داخل الإطار وسيبدأ التعرّف تلقائيًا. لا تحتاج لانتظار زر الالتقاط.</span>
-                  <button className="camera-start-button" onClick={startCamera} aria-label="تشغيل الكاميرا الخلفية مباشرة">
-                    <Camera size={19} aria-hidden="true" /> شغّل الكاميرا الخلفية
-                  </button>
-                  <small>لو ظهرت رسالة صلاحية، اختار «سماح» للكاميرا.</small>
-                </div>}
-                {cameraError && <div className="camera-error" role="alert"><CircleAlert size={17} aria-hidden="true" /><span>{cameraError}</span></div>}
+                )}
+                {cameraErrorKey && <Notice tone="error" icon={CircleAlert}>{copy.errors[cameraErrorKey]}</Notice>}
               </section>
               <canvas ref={canvasRef} className="capture-canvas" aria-hidden="true" />
-              <div className="fallback-divider"><span>أو استخدم صورة محفوظة</span></div>
-              <div className="panel-title-row saved-image-title"><div><h3>اختيار صورة</h3><p>بديل للكاميرا المباشرة، مع نطق تلقائي بعد التحليل.</p></div></div>
+
+              <div className="fallback-divider"><span>{copy.camera.divider}</span></div>
+              <div className="panel-title-row saved-image-title">
+                <div><h3>{copy.camera.savedTitle}</h3><p>{copy.camera.savedSubtitle}</p></div>
+              </div>
               <div
                 className={`dropzone ${file ? 'dropzone--has-file' : ''}`}
-                ref={zoneRef}
                 onDragOver={(event) => { event.preventDefault(); event.currentTarget.classList.add('dropzone--active'); }}
                 onDragLeave={(event) => event.currentTarget.classList.remove('dropzone--active')}
                 onDrop={onDrop}
                 onClick={() => !file && uploadRef.current?.click()}
                 role="button"
                 tabIndex={0}
-                onKeyDown={(event) => { if (!file && ['Enter', ' '].includes(event.key)) uploadRef.current?.click(); }}
-                aria-label="ارفع صورة أو اسحبها إلى هنا"
+                onKeyDown={(event) => { if (!file && ['Enter', ' '].includes(event.key)) { event.preventDefault(); uploadRef.current?.click(); } }}
+                aria-label={copy.camera.dropAria}
               >
-                <input ref={uploadRef} type="file" accept="image/png,image/jpeg,image/webp" aria-label="اختيار صورة محفوظة للعملة" hidden onChange={(event) => acceptFile(event.target.files?.[0])} />
-                <input ref={cameraRef} type="file" accept="image/*" capture="environment" aria-label="التقاط صورة للعملة بكاميرا الهاتف" hidden onChange={(event) => acceptFile(event.target.files?.[0])} />
-                {preview ? <>
-                  <img src={preview} alt="معاينة الصورة المختارة للعملة" className="image-preview" />
-                  <div className="preview-overlay"><span><FileImage size={15} />{file?.name}</span><button className="remove-image" onClick={(event) => { event.stopPropagation(); setFile(null); setResult(null); setError(''); }} aria-label="إزالة الصورة"><X size={15} /></button></div>
-                </> : <div className="dropzone-empty">
-                  <div className="upload-art"><span className="upload-art-back"><FileImage size={23} /></span><span className="upload-art-front"><ImagePlus size={20} /></span></div>
-                  <strong>اختار صورة من جهازك</strong><span className="dropzone-subtitle">يمكنك كذلك استخدام زر تصوير الهاتف</span>
-                  <span className="file-format">JPG أو PNG أو WEBP <i /> حتى ٨ ميجابايت</span>
-                  <button type="button" className="outline-button" onClick={(event) => { event.stopPropagation(); uploadRef.current?.click(); }}><Upload size={15} /> اختيار صورة</button>
-                </div>}
+                <input
+                  ref={uploadRef}
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  aria-label={copy.camera.fileAria}
+                  hidden
+                  onChange={(event) => { acceptFile(event.target.files?.[0]); event.target.value = ''; }}
+                />
+                <input
+                  ref={phoneCameraRef}
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  aria-label={copy.camera.captureInputAria}
+                  hidden
+                  onChange={(event) => { acceptFile(event.target.files?.[0]); event.target.value = ''; }}
+                />
+                {preview ? (
+                  <>
+                    <img src={preview} alt={copy.camera.fileAria} className="image-preview" />
+                    <div className="preview-overlay">
+                      <span><FileImage size={15} />{file?.name}</span>
+                      <button
+                        type="button"
+                        className="remove-image"
+                        onClick={(event) => { event.stopPropagation(); setFile(null); setResult(null); setErrorKey(''); }}
+                        aria-label={copy.camera.removeImage}
+                      >
+                        <X size={15} />
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <div className="dropzone-empty">
+                    <div className="upload-art">
+                      <span className="upload-art-back"><FileImage size={23} /></span>
+                      <span className="upload-art-front"><ImagePlus size={20} /></span>
+                    </div>
+                    <strong>{copy.camera.dropTitle}</strong>
+                    <span className="dropzone-subtitle">{copy.camera.dropSubtitle}</span>
+                    <span className="file-format">{copy.camera.formats} <i /> {copy.camera.sizeLimit}</span>
+                    <button type="button" className="outline-button" onClick={(event) => { event.stopPropagation(); uploadRef.current?.click(); }}>
+                      <Upload size={15} /> {copy.camera.chooseImage}
+                    </button>
+                  </div>
+                )}
               </div>
-              {error && <div className="error-message" role="alert"><CircleAlert size={16} /><span>{error}</span></div>}
+              {errorKey && <Notice tone="error" icon={CircleAlert}>{copy.errors[errorKey]}</Notice>}
               <div className="upload-footer">
-                <button className="camera-button" onClick={() => cameraRef.current?.click()} aria-label="افتح كاميرا الهاتف لالتقاط صورة واحدة"><Camera size={17} aria-hidden="true" /> تصوير بكاميرا الهاتف</button>
-                <button className="primary-button analyze-button" onClick={predict} disabled={isAnalyzing || !file} aria-label="حلل الصورة وانطق الفئة تلقائيًا">
-                  {isAnalyzing ? <><LoaderCircle size={17} className="spin" aria-hidden="true" /> جاري التحليل...</> : <>حلّل الصورة وانطقها <ArrowLeft size={16} aria-hidden="true" /></>}
+                <button className="camera-button" onClick={() => phoneCameraRef.current?.click()}>
+                  <Camera size={16} aria-hidden="true" /> {copy.camera.phoneCamera}
+                </button>
+                <button className="primary-button analyze-button" onClick={predict} disabled={isAnalyzing || !file}>
+                  {isAnalyzing
+                    ? <><LoaderCircle size={17} className="spin" aria-hidden="true" /> {copy.camera.analyzing}</>
+                    : <>{copy.camera.analyze} <Arrow size={16} aria-hidden="true" /></>}
                 </button>
               </div>
-              <div className="upload-hint"><CircleHelp size={15} aria-hidden="true" /><span>لأفضل نتيجة: صوّر الورقة من الأمام، بإضاءة جيدة ومن دون انعكاس.</span></div>
+              <div className="upload-hint"><CircleHelp size={15} aria-hidden="true" /><span>{copy.camera.hint}</span></div>
             </article>
 
-            <article className={`panel result-panel ${result ? (result.accepted ? 'result-panel--ready' : 'result-panel--uncertain') : ''}`} aria-live="polite" aria-label="النتيجة المنطوقة والمكتوبة">
-              <div className="panel-title-row"><div><h3>نتيجة التعرّف</h3><p>{result ? (result.accepted ? 'الفئة مرجّحة وليست مضمونة.' : 'لم نعتمد فئة لأن القراءة غير واضحة.') : 'ستظهر النتيجة هنا بعد التحليل.'}</p></div><div className="result-status"><span className={`status-dot ${result?.accepted ? 'status-dot--online' : ''}`} />{result ? (result.accepted ? 'مرجّحة' : 'أعد التصوير') : 'بانتظار الصورة'}</div></div>
-              {result ? (result.accepted ? <div className="result-content">
-                <div className="result-confidence"><span>نسبة الثقة</span><strong>{formatArabicDigits(Math.round(result.confidence * 100))}<i>٪</i></strong><div className="confidence-track"><span style={{ width: `${Math.max(0, Math.min(100, result.confidence * 100))}%` }} /></div></div>
-                <div className="result-note-visual"><div className="result-seal"><Coins size={30} strokeWidth={1.55} /></div><div className="result-denomination"><span>الفئة الأقرب</span><strong>{currencyTitle(result.class_name)}</strong><small><BadgeCheck size={14} /> تصنيف بصري من النموذج</small></div></div>
-                <div className="result-details"><div><span>زمن التحليل</span><strong>{formatArabicDigits(Number(result.inference_ms || 0).toFixed(0))} مللي ثانية</strong></div><div><span>البدائل المحتملة</span><strong>{formatArabicDigits(result.top_predictions?.length || 0)} فئات</strong></div></div>
-                {result.top_predictions?.length > 1 && <div className="alternatives"><span className="alternatives-label">أقرب الاحتمالات</span>{result.top_predictions.slice(0, 3).map((item) => <div className="alternative-row" key={item.class_name}><span>{currencyTitle(item.class_name)}</span><div className="alternative-track"><i style={{ width: `${Math.max(0, Math.min(100, item.confidence * 100))}%` }} /></div><b>{formatArabicDigits(Math.round(item.confidence * 100))}٪</b></div>)}</div>}
-                <button className="read-result-button" onClick={readAloud} aria-label="أعد نطق نتيجة العملة بالعربية"><Volume2 size={17} aria-hidden="true" /> إعادة سماع النتيجة</button>
-              </div> : <div className="uncertain-result" role="status"><div className="uncertain-result-icon"><CircleHelp size={24} aria-hidden="true" /></div><strong>مش واضح كفاية — لن أخمّن الفئة</strong><span>الصورة لم تتجاوز معيار الثقة والفارق عن أقرب فئة أخرى.</span><p>قرّب الورقة داخل الإطار، أظهر أطرافها كاملة، قلّل الانعكاس وثبّت الهاتف، ثم أعد التصوير.</p></div>) : <div className="empty-result">
-                <div className="empty-result-art"><span className="empty-ring empty-ring--one" /><span className="empty-ring empty-ring--two" /><div className="empty-result-center"><ScanLine size={29} strokeWidth={1.4} /></div><span className="empty-spark empty-spark--one">✦</span><span className="empty-spark empty-spark--two">✧</span></div>
-                <strong>نتيجتك هتظهر هنا</strong><span>ارفع صورة واضحة لورقة نقدية،<br />والنموذج هيحدد الفئة الأقرب.</span>
-                <div className="empty-result-footer"><span><Check size={13} /> ٩ فئات مصرية</span><i /><span><Check size={13} /> تحليل خلال ثواني</span></div>
-              </div>}
+            <article className={`panel result-panel ${result ? (result.accepted ? 'result-panel--ready' : 'result-panel--uncertain') : ''} reveal`} style={{ '--delay': '90ms' }} aria-live="polite" aria-label={copy.result.ariaLabel}>
+              <div className="panel-title-row">
+                <div>
+                  <h3>{copy.result.title}</h3>
+                  <p>{result ? (result.accepted ? copy.result.readySubtitle : copy.result.uncertainSubtitle) : copy.result.waitingSubtitle}</p>
+                </div>
+                <div className="result-status">
+                  <span className={`status-dot ${result?.accepted ? 'status-dot--online' : ''}`} />
+                  {result ? (result.accepted ? copy.result.statusReady : copy.result.statusUncertain) : copy.result.statusWaiting}
+                </div>
+              </div>
+
+              {result ? (
+                result.accepted ? (
+                  <div className="result-content result-enter" key={`${result.class_name}-${result.confidence}`}>
+                    <div className="result-confidence">
+                      <span>{copy.result.confidence}</span>
+                      <strong>{formatDigits(Math.round(result.confidence * 100), lang)}<i>{copy.result.confidenceUnit}</i></strong>
+                      <div className="confidence-track">
+                        <span style={{ width: `${Math.max(0, Math.min(100, result.confidence * 100))}%` }} />
+                      </div>
+                    </div>
+                    <div className="result-note-visual">
+                      <div className="result-seal"><Coins size={30} strokeWidth={1.55} /></div>
+                      <div className="result-denomination">
+                        <span>{copy.result.denominationLabel}</span>
+                        <strong>{currencyTitle(result.class_name, lang)}</strong>
+                        <small><BadgeCheck size={14} /> {copy.result.modelBadge}</small>
+                      </div>
+                    </div>
+                    <div className="result-details">
+                      <div><span>{copy.result.inferenceTime}</span><strong>{formatDigits(Math.round(Number(result.inference_ms || 0)), lang)} {copy.result.milliseconds}</strong></div>
+                      <div><span>{copy.result.alternativesCount}</span><strong>{formatDigits(result.top_predictions?.length || 0, lang)} {copy.result.categories}</strong></div>
+                    </div>
+                    {result.top_predictions?.length > 1 && (
+                      <div className="alternatives">
+                        <span className="alternatives-label">{copy.result.alternatives}</span>
+                        {result.top_predictions.slice(0, 3).map((item) => (
+                          <div className="alternative-row" key={item.class_name}>
+                            <span>{currencyTitle(item.class_name, lang)}</span>
+                            <div className="alternative-track"><i style={{ width: `${Math.max(0, Math.min(100, item.confidence * 100))}%` }} /></div>
+                            <b>{formatDigits(Math.round(item.confidence * 100), lang)}{copy.result.confidenceUnit}</b>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    <button className="read-result-button" onClick={readAloud} aria-label={copy.result.listenAria}>
+                      {speaking ? <VolumeX size={17} aria-hidden="true" /> : <Volume2 size={17} aria-hidden="true" />}
+                      {copy.result.listenAgain}
+                    </button>
+                  </div>
+                ) : (
+                  <div className="uncertain-result result-enter" role="status">
+                    <div className="uncertain-result-icon"><CircleHelp size={26} aria-hidden="true" /></div>
+                    <strong>{copy.result.uncertainTitle}</strong>
+                    <span>{copy.result.uncertainText}</span>
+                    <p>{copy.result.uncertainTip}</p>
+                  </div>
+                )
+              ) : (
+                <div className="empty-result">
+                  <div className="empty-result-art">
+                    <span className="empty-ring empty-ring--one" />
+                    <span className="empty-ring empty-ring--two" />
+                    <div className="empty-result-center"><ScanLine size={29} strokeWidth={1.4} /></div>
+                    <span className="empty-spark empty-spark--one">✦</span>
+                    <span className="empty-spark empty-spark--two">✧</span>
+                  </div>
+                  <strong>{copy.result.emptyTitle}</strong>
+                  <span>{copy.result.emptyText}</span>
+                  <div className="empty-result-footer">
+                    <span><Check size={13} /> {copy.result.emptyFootOne}</span>
+                    <i />
+                    <span><Check size={13} /> {copy.result.emptyFootTwo}</span>
+                  </div>
+                </div>
+              )}
             </article>
           </section>
 
           <section className="training-section" id="training">
-            <div className="section-heading training-heading"><div><div className="section-eyebrow">نظرة داخل النموذج</div><h2>أداء التدريب والتحقق</h2><p>ملخّص أرقام التدريب المحفوظة مع النموذج.</p></div><div className="training-model-badge"><span className="model-dot" /> ResNet-18 <span className="badge-divider" /> <span>٩ فئات</span></div></div>
+            <div className="section-heading training-heading reveal">
+              <div>
+                <div className="section-eyebrow">{copy.training.eyebrow}</div>
+                <h2>{copy.training.title}</h2>
+                <p>{copy.training.subtitle}</p>
+              </div>
+              <div className="training-model-badge">
+                <span className="model-dot" /> Custom CNN
+                <span className="badge-divider" /> {formatDigits(classNames.length, lang)} {copy.training.classesSuffix}
+              </div>
+            </div>
             <div className="training-grid">
-              <article className="panel chart-panel">
-                <div className="chart-header"><div><h3>دقة مجموعة التحقق</h3><p>تتبع الدقة المسجلة عبر دورات التدريب</p></div><span className="chart-current-value"><Activity size={15} /> ٩٩٫٥٪ <small>آخر دورة</small></span></div>
-                <ValidationChart />
-                <div className="chart-legend"><span className="legend-dot" /> دقة التحقق <span className="chart-legend-note">١٥ دورة تدريبية</span></div>
-              </article>
-              <article className="panel class-panel">
-                <div className="class-panel-heading"><div><h3>الفئات المدعومة</h3><p>فئات أوراق نقدية مصرية</p></div><span className="class-count">٠٩</span></div>
-                <div className="denomination-grid">
-                  {classNames.map((name, index) => <div className="denomination-chip" key={`${name}-${index}`}><span>{classValues[index].icon}</span><i>{name.includes('(new)') ? 'إصدار جديد' : 'جنيه'}</i></div>)}
+              <PerformanceChart
+                history={metrics.history}
+                bestEpoch={bestEpoch}
+                lang={lang}
+                copy={copy}
+              />
+              <article className="panel class-panel reveal" style={{ '--delay': '90ms' }}>
+                <div className="class-panel-heading">
+                  <div><h3>{copy.training.denominationsTitle}</h3><p>{copy.training.denominationsSubtitle}</p></div>
+                  <span className="class-count">{formatDigits(uniqueDenominations.length, lang)}</span>
                 </div>
-                <div className="class-panel-foot"><ShieldCheck size={14} /><span>التعرّف بصري فقط. افحص الورقة يدويًا للتحقق من صحتها.</span></div>
+                <div className="denomination-grid">
+                  {DENOMINATIONS.map((amount) => (
+                    <div className="denomination-chip" key={amount}>
+                      <span>{amountText(amount, lang)}</span>
+                      <i>{copy.training.standardIssue}</i>
+                    </div>
+                  ))}
+                </div>
+                <div className="new-issue-row">
+                  <span className="new-issue-badge"><Sparkles size={13} /> {copy.training.newIssue}</span>
+                  {[...NEW_ISSUE_DENOMINATIONS].map((name) => (
+                    <span className="new-issue-chip" key={name}>{currencyTitle(name, lang)}</span>
+                  ))}
+                </div>
+                <div className="class-panel-foot"><ShieldCheck size={14} /><span>{copy.training.denomFoot}</span></div>
               </article>
             </div>
-            <div className="metric-disclaimer"><CircleAlert size={15} /><span>ملاحظة: أرقام الدقة من ملف نتائج التدريب في المستودع. الأداء على صور جديدة قد يختلف، والنتيجة ليست مصادقة على أصالة العملة.</span></div>
+            <div className="metric-disclaimer reveal"><CircleAlert size={15} /><span>{copy.training.disclaimer}</span></div>
           </section>
 
-          <footer className="page-footer"><div className="footer-brand"><span className="brand-symbol brand-symbol--small"><Coins size={15} aria-hidden="true" /></span><strong dir="ltr">VoiceCash</strong><span>مساعد صوتي للتعرّف على فئات الجنيه المصري</span></div><span className="footer-right">التعرّف الآلي لا يستبدل الفحص اليدوي.</span></footer>
+          <footer className="page-footer">
+            <div className="footer-brand">
+              <span className="brand-symbol brand-symbol--small"><Coins size={15} aria-hidden="true" /></span>
+              <strong dir="ltr">VoiceCash</strong>
+              <span>{copy.footer.tagline}</span>
+            </div>
+            <span className="footer-right">{copy.footer.disclaimer}</span>
+          </footer>
         </div>
       </main>
-      <nav className="mobile-bottom-nav" aria-label="تنقل سريع">
-        {navItems.map(({ id, label, icon: Icon }) => <button key={id} className={activeNav === id ? 'mobile-nav-item mobile-nav-item--active' : 'mobile-nav-item'} onClick={() => scrollTo(id)}><Icon size={19} /><span>{label}</span></button>)}
+
+      <nav className="mobile-bottom-nav" aria-label={copy.nav.quick}>
+        {navItems.map(({ id, label, icon: Icon }) => (
+          <button
+            key={id}
+            type="button"
+            className={`mobile-nav-item ${activeNav === id ? 'mobile-nav-item--active' : ''}`}
+            onClick={() => scrollTo(id)}
+          >
+            <Icon size={19} />
+            <span>{label}</span>
+          </button>
+        ))}
       </nav>
     </div>
   );
+}
+
+function statusKeyFromMessage(copy, message) {
+  for (const [key, value] of Object.entries(copy.errors)) {
+    if (value === message) return key;
+  }
+  return 'serverError';
 }
 
 export default App;
