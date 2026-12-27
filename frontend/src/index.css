@@ -365,3 +365,17 @@ button:focus-visible, a:focus-visible, [role='button']:focus-visible, input:focu
   .how-grid { grid-template-columns: minmax(0, 1fr); }
 }
 .chart-panel .accuracy-chart { direction: ltr; }
+
+/* ===== Dark mode ===== */
+:root[data-theme="dark"] { color-scheme: dark; color: #e3ede9; background: #0d1513; --ink: #e3ede9; --ink-soft: #b4c4be; --muted: #93a39d; --line: #263632; --canvas: #0d1513; --panel: #142320; --green-deep: #123d39; --shadow: none; --accent: #d8b87e; --brand: #6fc0a0; }
+[data-theme="dark"] body { background: #0d1513; }
+[data-theme="dark"] :is(.sidebar, .stat-card, .panel, .how-card, .connection-pill, .icon-button, .lang-button, .training-model-badge, .mobile-bottom-nav) { background: #142320; border-color: #263632; color: #d5e3de; }
+[data-theme="dark"] :is(.camera-live-panel, .dropzone, .sidebar-note, .result-note-visual, .denomination-chip, .metric-disclaimer, .notice, .result-status) { background: #192b27; border-color: #2b403a; }
+[data-theme="dark"] :is(.brand-name, .section-heading h2, .panel-title-row h3, .chart-header h3, .class-panel-heading h3, .stat-value, .how-card h3, .breadcrumb strong, .camera-idle strong, .dropzone-empty strong, .empty-result > strong, .result-denomination > strong, .footer-brand strong) { color: #eaf4f0; }
+[data-theme="dark"] :is(.section-heading p, .panel-title-row p, .chart-header p, .class-panel-heading p, .camera-idle > span, .camera-idle small, .camera-guidance, .sidebar-note p, .brand-caption, .stat-kicker, .stat-caption, .how-card p, .upload-hint, .empty-result > span, .nav-link, .footer-right, .fallback-divider) { color: #a9bcb5; }
+[data-theme="dark"] :is(.nav-link:hover, .nav-link--active, .chart-tab--active, .control-button--active) { color: #9fdcc4; background: #1d3630; border-color: #35574c; }
+[data-theme="dark"] :is(.topbar, .page-footer, .result-details, .class-panel-foot) { border-color: #263632; }
+[data-theme="dark"] :is(.outline-button, .stop-camera-button, .upload-art-front, .upload-art-back, .empty-result-center, .chart-tab:not(.chart-tab--active)) { background: #1d312c; border-color: #35504a; color: #cfe2db; }
+[data-theme="dark"] .chart-gridline { stroke: #263632; }
+[data-theme="dark"] .chart-dot { fill: #142320; }
+[data-theme="dark"] .denomination-chip span { color: #9fdcc4; }

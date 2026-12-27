@@ -24,8 +24,8 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 #   artifacts/augmented_training_metrics_v2.json
 ROOT = Path(__file__).resolve().parents[1]
 ARTIFACTS = ROOT / "artifacts"
-MODEL_PATH = ARTIFACTS / "best_model4.pt"
-METRICS_PATH = ARTIFACTS / "training_metrics4.json"
+MODEL_PATH = ARTIFACTS / "augmented_model5.pt"
+METRICS_PATH = ARTIFACTS / "augmented_training_metrics_v2.json"
 
 MAX_UPLOAD_BYTES = 8 * 1024 * 1024
 MIN_DENOMINATION_CONFIDENCE = 0.75
@@ -348,7 +348,7 @@ def predict(file: UploadFile = File(...)) -> JSONResponse:
         torch, _ = _get_torch()
         model, preprocessing, class_names, device = _load_inference_bundle()
 
-        candidate_images = _center_scale_candidates(image)
+        candidate_images = [image]
         tensors = torch.stack(
             [_prepare_image(candidate, preprocessing) for candidate in candidate_images]
         ).to(device)
