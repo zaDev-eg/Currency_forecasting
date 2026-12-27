@@ -12,6 +12,20 @@ Don't worry if you're new to Python, Git, or GitHub — just follow the steps be
 
 ---
 
+## 🌟 About the Project
+
+**VoiceCash** recognizes Egyptian banknotes (1, 5, 10, 20, 50, 100, 200 EGP, including the new 10 and 20) from your camera or a photo, and says the value out loud. 🔊
+
+| Part | Tools |
+|---|---|
+| 🖥️ Frontend | React, Vite |
+| ⚙️ Backend | FastAPI, Uvicorn |
+| 🧠 Model | PyTorch custom CNN (`artifacts/augmented_model5.pt`), 87.5% test accuracy |
+
+> ⚠️ This is an assistive tool. It does not detect fake banknotes.
+
+---
+
 ## 📌 1. Prerequisites
 
 Before getting started, make sure you have these tools installed:
@@ -177,6 +191,38 @@ python -c "import torch; print('PyTorch:', torch.__version__); print('CUDA avail
 
 ---
 
+## ▶️ Run the Application
+
+You need **two terminals**, plus **Node.js 18+** ([download](https://nodejs.org)).
+
+### ⚙️ Terminal 1: Backend (from the project folder)
+
+```bash
+source .venv/bin/activate          # Windows: .venv\Scripts\Activate.ps1
+python -m uvicorn api.main:app --port 8000
+```
+
+Check it:
+
+```bash
+curl http://127.0.0.1:8000/api/health
+```
+
+✅ You should see `"model_loaded":true`.
+
+### 🖥️ Terminal 2: Frontend
+
+```bash
+cd frontend
+rm -rf node_modules    # Windows PowerShell: Remove-Item -Recurse -Force node_modules
+npm ci
+npm run dev
+```
+
+The first two commands after `cd` are only needed once. 🎉 Then open http://localhost:5173
+
+---
+
 ## 🌿 9. Create a Branch Before Working
 
 Before making any changes, create a separate Branch for your task.
@@ -304,6 +350,36 @@ Replace `feature/your-task-name` with your actual branch name.
 ## 🧰 13. Troubleshooting
 
 Having a problem? Here are some common solutions.
+
+### ❌ `No module named fastapi` or `uvicorn`
+
+Activate the environment, then run `python -m pip install -r requirements.txt`.
+
+### ❌ `ECONNREFUSED 127.0.0.1:8000`
+
+The backend is not running. Start Terminal 1.
+
+### ❌ `503 Service Unavailable` on upload
+
+The model did not load. Open `/api/health` and read `model_error`.
+
+### ❌ `Address already in use` (port 8000)
+
+On macOS / Linux, find the old process with `lsof -i :8000`, then stop it with `kill PID`.
+
+### ❌ Vite or esbuild errors
+
+Delete `frontend/node_modules`, then run `npm ci` again.
+
+### ❌ Camera does not open
+
+Use `http://localhost:5173` or an HTTPS link, and allow camera access. A plain `http://192.168...` address will not work.
+
+### ❌ PowerShell blocks activation
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+```
 
 ### ❌ Python 3.12 is not found
 
